@@ -1,0 +1,31 @@
+% Asynchronous execution: the host copies data over, submits the kernel and
+% carries on; the kernel runs on the accelerator in its own time, and the
+% host only waits for it at synchronize(). The time the submission takes on
+% the host is not the kernel's execution time.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_timeline.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \hdtimelines{3.3}{7.4}
+
+  \draw[tldata] (0,-0.75) -- (3.3,-1.35);
+  \node[tlcall] at (-0.15,-0.75) {copyDataToDevice(...)};
+
+  \draw[tlctrl] (0,-2.10) -- (3.17,-2.80);
+  \node[tlcall] at (-0.15,-2.10) {submitKernel(...)};
+
+  % the kernel runs on the accelerator, decoupled from the host
+  \draw[wait] (3.08,-2.80) rectangle (3.52,-3.90);
+  \draw[decorate,decoration={brace,amplitude=6pt},draw=fg,line width=0.9pt]
+    (3.75,-2.80) -- (3.75,-3.90);
+  \node[text=fg,font=\sffamily\large,align=left,anchor=west]
+    at (4.05,-3.35) {Kernel\\execution\\time};
+
+  \draw[tlctrl] (3.17,-3.90) -- (0.06,-4.55);
+  \node[tlcall] at (-0.15,-4.55) {synchronize(...)};
+
+  \draw[tldata] (3.3,-5.25) -- (0.06,-5.90);
+  \node[tlcall] at (-0.15,-5.90) {copyDataFromDevice(...)};
+\end{tikzpicture}
+\end{document}

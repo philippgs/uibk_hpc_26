@@ -1,0 +1,12 @@
+% Slide 16, second row: one thread block, a group of threads.
+% All three rows share \threadsframe (_threads.tex), so they come out at one scale.
+\documentclass[dvisvgm,border=0pt]{standalone}
+\input{preamble.tex}
+\input{_gpu.tex}
+\input{_threads.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \threads{(2.115,0)}{8}{0.13}{1.0}{blu}
+  \threadsframe
+\end{tikzpicture}
+\end{document}

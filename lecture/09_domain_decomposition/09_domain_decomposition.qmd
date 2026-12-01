@@ -1,0 +1,674 @@
+---
+title: "Domain Decomposition and Load Balancing"
+subtitle: "703308 VO High-Performance Computing"
+author: "Philipp Gschwandtner"
+institute: "University of Innsbruck"
+format:
+  revealjs:
+    footer: "703308 VO High-Performance Computing — Domain Decomposition and Load Balancing"
+---
+
+## Overview
+
+- domain decomposition
+- load (im)balance
+- "Tales from the Proseminar"
+
+## Motivation (domain decomposition)
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="min-height: 7.6em; display: flow-root;"}
+- Monte Carlo $\pi$
+  - distributes samples among ranks
+  - no communication except at the end
+  - also called "embarrassingly parallel"
+:::
+
+![](figs/out/s03_montecarlo.svg){height="290" fig-align="center"}
+:::
+::: {.column width="50%"}
+::: {style="min-height: 7.6em; display: flow-root;"}
+- 2D heat stencil
+  - distributes grid cells among ranks
+  - ghost cell exchange required at borders!
+:::
+
+![](figs/out/s03_stencil.svg){height="325" fig-align="center"}
+:::
+::::
+
+## Motivation cont'd (load balancing)
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="min-height: 7.6em; display: flow-root;"}
+- Monte Carlo $\pi$
+  - amount of work per rank depends only on number of samples
+:::
+
+![](figs/out/s04_montecarlo.svg){height="290" fig-align="center"}
+:::
+::: {.column width="50%"}
+::: {style="min-height: 7.6em; display: flow-root;"}
+- 2D heat stencil
+  - amount of work per rank depends only on number of elements
+:::
+
+![](figs/out/s04_stencil.svg){height="325" fig-align="center"}
+:::
+::::
+
+## Motivation cont'd (load balancing)
+
+- this is called "balanced load" or "load balance"
+  - all the ranks have the same amount of work
+  - easily achieved, as any sub-domains of equal size entail same amount of work, no matter in which part of your domain
+    - only true for a subset of realistic applications
+- there's also "unbalanced load" or "load imbalance"
+  - ranks do not have the same amount of work
+  - either the sizes of sub-domains per rank vary, or their entailed amount of work
+    - happens all the time for realistic use cases
+
+## Motivation cont'd (load balancing)
+
+:::: {.columns}
+::: {.column width="42%"}
+- particle ("lagrangian") simulation
+  - no fixed grid
+  - particles can move inside the domain
+  - particle distribution affects workload
+:::
+::: {.column width="58%"}
+![](figs/out/s06_particles.svg){width="100%"}
+:::
+::::
+
+## Motivation cont'd (load balancing)
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figs/out/s07_balanced.svg){width="100%"}
+
+$$\begin{gathered} t_\text{cpu} = 4 \\ t_\text{wall} = 1 \end{gathered}$$
+:::
+::: {.column width="50%"}
+![](figs/out/s07_imbalanced.svg){width="100%"}
+
+$$\begin{gathered} t_\text{cpu} = 4 \\ t_\text{wall} = 1.2 \end{gathered}$$
+:::
+::::
+
+# Domain Decomposition
+
+## Domain decomposition
+
+- discretize the problem space
+  - grid cells, particles, samples, …
+- split the workload among the given number of ranks
+  - usually also reduces the memory footprint
+- goal: minimizing overhead, meaning:
+  - minimize load imbalance (differences in workload per processing entity)
+  - minimize amount of data to be transferred
+  - minimize number of discrete communication steps (c.f. neighbor exchange!)
+
+## Cost of a point-to-point message
+
+:::: {.columns}
+::: {.column width="50%"}
+- $t = \text{latency} + \dfrac{\text{message size}}{\text{bandwidth}}$
+- note: simplistic view, actual cost depends on
+  - underlying protocols (eager, rendezvous, …), dependent on size of data, MPI send mode, repetition, etc.
+  - additional data copies required
+:::
+::: {.column width="50%"}
+- latency and bandwidth are fixed properties of the hardware topology
+  - note: rank-core mappings, link aggregation, etc…
+- message size (and their number) is what we can influence
+- can be easily computed for simple, regular decompositions
+:::
+::::
+
+## 3D heat stencil example: slabs
+
+:::: {.columns}
+::: {.column width="52%"}
+$$\begin{gathered} c_{1D}(L,N) = \\ L \cdot L \cdot w \cdot 2 = 2wL^2 \end{gathered}$$
+
+::: {style="text-align: center;"}
+$L$: size per dimension\
+$N$: number of ranks\
+$w$: amount of data per element
+:::
+
+- pro: easy to implement
+- con: communication volume does not decrease when increasing N
+:::
+::: {.column width="48%"}
+![](figs/out/s11_slabs.svg){width="88%" fig-align="center"}
+:::
+::::
+
+## 3D heat stencil example: poles
+
+:::: {.columns}
+::: {.column width="52%"}
+$$\begin{gathered} c_{2D}(L,N) = \\ L \cdot \frac{L}{\sqrt{N}} \cdot w \cdot (2+2) = \frac{4wL^2}{\sqrt{N}} \end{gathered}$$
+
+- pro: communication volume does decrease with increasing N
+- con: surface-to-volume ratio also increases with N
+  - communication grows disproportionally fast compared to computation
+:::
+::: {.column width="48%"}
+![](figs/out/s12_poles.svg){width="88%" fig-align="center"}
+:::
+::::
+
+## 3D heat stencil example: cubes
+
+:::: {.columns}
+::: {.column width="52%"}
+$$\begin{gathered} c_{3D}(L,N) = \\ \frac{L}{\sqrt[3]{N}} \cdot \frac{L}{\sqrt[3]{N}} \cdot w \cdot (2+2+2) = \frac{6wL^2}{\left(\sqrt[3]{N}\right)^2} \end{gathered}$$
+
+- pro: communication volume also decreases with increasing N
+- con: still surface-to-volume-ratio issue
+- but also further increase in number of messages, latency might be an issue
+:::
+::: {.column width="48%"}
+![](figs/out/s13_cubes.svg){width="88%" fig-align="center"}
+:::
+::::
+
+## Comparing communication volumes {.center-figs}
+
+![](figs/out/s14_commvolume.svg){width="100%"}
+
+## Non-rectangular domain decomposition {.center-figs}
+
+::: {.fig-row}
+![](figs/out/s15_tree.svg){height="250"}
+![](figs/out/s15_elephant.svg){height="380"}
+:::
+
+## 10x10 2D heat stencil decomposition variants
+
+:::: {.columns}
+::: {.column width="50%"}
+- 25 cells per rank, line-wise
+  - 60 of 100 are at sub-domain border
+  - worst per-rank communication vs. computation ratio is 20/25!
+
+![](figs/out/s16_linewise.svg){height="325" fig-align="center"}
+:::
+::: {.column width="50%"}
+- 25 cells per rank, 2D blocks
+  - 36 of 100 are at sub-domain border
+  - worst per-rank communication vs. computation ratio is 9/25
+
+![](figs/out/s16_blocks.svg){height="325" fig-align="center"}
+:::
+::::
+
+## Domain decomposition considerations
+
+- How much data will have to be transferred?
+  - more data requires more bandwidth & larger buffers
+- In how many messages do I need to transfer the data?
+  - additional messages means additional latency, buffer, and management overhead
+  - one-sided communication might (!) help here
+- What's the cache efficiency of the decomposition?
+  - might only be an implementation issue, e.g. matrices can be transposed (rows vs. columns)
+- How complicated is the implementation?
+  - usual trade-off: e.g. 50% readability decrease for 2% performance increase?
+
+## Possibly the two most important considerations
+
+- Your domain cannot be decomposed efficiently?
+  - change your algorithm design
+- Your data structure cannot be decomposed efficiently?
+  - change your implementation design
+- Consider those before you start coding!
+
+# Load Imbalance
+
+## Load imbalance
+
+:::: {.columns}
+::: {.column width="50%"}
+- refers to the phenomenon of not all ranks finishing their work at the same time
+  - leads to ranks waiting on others
+  - unnecessarily increases wall time
+  - …
+:::
+::: {.column width="50%"}
+![](figs/out/s07_imbalanced.svg){width="100%"}
+:::
+::::
+
+## Static vs. dynamic load imbalance
+
+:::: {.columns}
+::: {.column width="50%"}
+- static load imbalance
+  - caused by initial conditions, e.g.
+    - mountains vs. plains
+    - ocean shore vs. open sea
+    - remainder in integer division
+  - does not change during application execution
+  - mitigation usually incurs no runtime overhead after initial setup
+:::
+::: {.column width="50%"}
+- dynamic load imbalance
+  - caused by application data
+    - moving particles (e.g. galaxy clusters)
+    - partial availability of sensor data
+    - convergence of iterative algorithms
+  - does change during application execution
+  - requires rebalancing (e.g. at fixed intervals, when reaching limits, …)
+    - definitely can incur runtime overhead
+:::
+::::
+
+## Dynamic load imbalance: binary star system
+
+<video controls loop width="80%" style="display:block;margin:0.4em auto 0">
+  <source src="img/media1.mp4" type="video/mp4">
+</video>
+
+## Space weather prediction cont'd
+
+::: {style="width: 72%; margin: 0 auto;"}
+{{< video https://www.youtube.com/watch?v=piehWYdlOQA start="61" >}}
+:::
+
+::: {.aside}
+<https://www.youtube.com/watch?v=piehWYdlOQA>
+:::
+
+## Particle-in-cell
+
+:::: {.columns}
+::: {.column width="52%"}
+- charged particles move through a grid of cells representing an electromagnetic field
+  - the field exerts a force on the particles
+  - the particle movement affects the field
+  - e.g. electrons, protons, or alpha particles hitting Earth's magnetosphere
+:::
+::: {.column width="48%"}
+![](figs/out/s24_pic.svg){width="84%" fig-align="center"}
+:::
+::::
+
+## Particle-in-cell use case: uniform
+
+:::: {.columns}
+::: {.column width="50%"}
+- static load balance: particles uniformly distributed across domain
+- dynamic load balance: particle positions almost constant
+:::
+::: {.column width="50%"}
+![](img/s25_uniform.png){.fig-card height="450" fig-align="center"}
+:::
+::::
+
+## Particle-in-cell use case: cluster
+
+:::: {.columns}
+::: {.column width="50%"}
+- static load imbalance: particles non-uniformly distributed across domain
+- dynamic load balance: particle positions almost constant
+:::
+::: {.column width="50%"}
+![](img/s26_cluster.png){.fig-card height="450" fig-align="center"}
+:::
+::::
+
+## Particle-in-cell use case: explosion
+
+:::: {.columns}
+::: {.column width="50%"}
+- static load imbalance: particles non-uniformly distributed across domain
+- dynamic load imbalance: particle positions change drastically
+:::
+::: {.column width="50%"}
+![](img/s27_explosion.png){.fig-card height="450" fig-align="center"}
+:::
+::::
+
+## Particle-in-cell use case: beam
+
+:::: {.columns}
+::: {.column width="50%"}
+- static load imbalance: particles non-uniformly distributed across domain
+- dynamic load imbalance: particle positions change drastically
+- extreme case for testing load-balancing algorithms
+  - but could be real, e.g. beam of electrons
+:::
+::: {.column width="50%"}
+![](img/s28_beam.png){.fig-card height="450" fig-align="center"}
+:::
+::::
+
+## iPIC3D comparison, strong scaling, 1M particles, LCC2 {.center-figs}
+
+![](figs/out/s29_ipic3d.svg){width="100%"}
+
+## Detecting load imbalance with tools
+
+:::: {.columns}
+::: {.column width="48%"}
+- screenshot on the right shows Intel Trace Analyzer
+  - miniFE benchmark of Sandia National Labs
+  - work shared between CPU (lines 1, 4, 7 and 12) and Xeon Phi accelerators
+  - blue bars are application work
+  - red bars are MPI synchronization
+- Xeon Phis are waiting 50% of the time for the CPUs!
+:::
+::: {.column width="52%"}
+![](img/image18.png){.fig-card fig-align="center" height="420"}
+:::
+::::
+
+## Dealing with load imbalance
+
+- quantify the amount of work of domain sub-ranges
+  - e.g. heat stencil: `num_elements = end_index - start_index`
+  - often requires meta data for more complex data structures
+- choose a domain decomposition that allows
+  - to split the workload between the given number of ranks in even shares
+  - if required, rebalance the workload during runtime
+    - often requires the ability to split and merge chunks of work/data
+- trade-off in case of black box problems
+  - many chunks: easy to balance load but increased management overhead
+  - few chunks: little overhead, but difficult to balance load
+  - note: decomposition itself is also overhead!
+
+## Dealing with load imbalance cont'd
+
+- reactive
+  - monitor system state (introduces overhead!)
+  - when load imbalance is detected, try to mitigate
+- predictive
+  - build a load imbalance model
+  - query the model for the state of the system in the near future
+  - shift the workload before load imbalance occurs
+- huge (!) amount of research dedicated to this field
+  - a) find approaches of mitigating load imbalance
+  - b) find ways of doing this automatically without user intervention (holy grail)
+  - c) find models capable of predicting amount of work before execution (holy grail)
+
+## Dealing with load imbalance: static case
+
+:::: {.columns}
+::: {.column width="55%"}
+- static
+  - first choose smart domain decomposition depending on predicted workload
+  - then just execute as normal
+- example on the right: quadtree
+  - more work → smaller subregions
+  - 3D version: octree
+  - called "Bounding Volume Hierarchies"
+:::
+::: {.column width="45%"}
+![](figs/out/s33_quadtree.svg){width="82%" fig-align="center"}
+:::
+::::
+
+## Dealing with load imbalance: dynamic case
+
+:::: {.columns}
+::: {.column width="44%"}
+- dynamic
+  - some form of repeated balancing required, e.g.
+    - at certain intervals
+    - when reaching certain thresholds
+:::
+::: {.column width="56%"}
+![](figs/out/s34_quadtree.svg){width="100%"}
+:::
+::::
+
+## Insight into research: load balancing in AllScale
+
+<video controls loop width="66%" style="display:block;margin:0.4em auto 0">
+  <source src="img/media2.mp4" type="video/mp4">
+</video>
+
+## Dealing with load imbalance: domain-specific knowledge
+
+:::: {.columns}
+::: {.column width="52%"}
+- if present, use domain-specific knowledge about the problem
+  - e.g. structured problem with a workload gradient depending on an index
+
+```c
+for(int i = 0; i < N; ++i) {
+    for(int j = 0; j < i; ++j) {
+        ...
+    }
+}
+```
+:::
+::: {.column width="48%"}
+![](figs/out/s36_triangle.svg){width="78%" fig-align="center"}
+:::
+::::
+
+## Centralized vs. decentralized
+
+:::: {.columns}
+::: {.column width="50%"}
+- Centralized
+  - also master/worker, etc.
+  - easy to implement
+  - eventually poses a bottleneck
+
+![](figs/out/s37_central.svg){height="320" fig-align="center"}
+:::
+::: {.column width="50%"}
+- Decentralized
+  - usually some form of work-stealing
+  - more difficult to implement
+  - can scale to very large systems
+
+![](figs/out/s37_decentral.svg){height="320" fig-align="center"}
+:::
+::::
+
+## Work sharing vs. work stealing
+
+:::: {.columns}
+::: {.column width="50%"}
+- Work sharing
+  - push work to a local work queue
+    - if queue gets too large, send work to other workers
+  - entails communication during busy phases
+  - hard to grasp load of other workers
+  - work might be pushed around a lot before it is actually processed
+:::
+::: {.column width="50%"}
+- Work stealing
+  - local worker pulls work to a local queue
+    - if local queue is empty, pull more work from other workers
+  - entails communication while idle
+  - work will only be requested if local queue empty
+  - work will be stolen at most once before being processed
+:::
+::::
+
+## Further means of load balancing
+
+- use "smart" work assignment strategies instead of smart domain decomposition
+  - assign small chunks of work in round robin fashion or in random order
+    - c.f. OpenMP's loop scheduling strategies
+  - assign small chunks using space-filling curves, diffusion models, etc…
+  - remember tradeoff between balanced load and overheads
+- configure hardware
+  - change CPU clock frequencies, e.g. slow down cores with little work
+  - switch off hardware, e.g. cores that finished early
+  - doesn't reduce wall time but saves power and energy
+- biggest issue of all: which strategy to select for which problem…
+
+## MPI slack time optimization
+
+- Recognize slack time in parallel applications
+  - Wait states
+  - Periods of extended memcopy operations or I/O
+  - Even computation if not on the critical path
+  - etc.
+- Use DVFS to reduce energy footprint with minimal impact on wall time
+  - Lots of work on that from 5-15 years ago
+
+## Slack time optimization example {.center-figs}
+
+![](figs/out/s41_slack.svg){width="100%"}
+
+## Slack time optimization results
+
+:::: {.columns}
+::: {.column width="50%"}
+- Rizvandi et al. "Some Observations on Optimal Frequency Selection in DVFS-based Energy Consumption Minimization"
+  - Simulations with 3000 randomly generated task graphs
+  - Energy savings 10-20%
+:::
+::: {.column width="50%"}
+![](img/image20.png){.fig-card fig-align="center" height="400"}
+
+::: {.aside}
+<https://arxiv.org/ftp/arxiv/papers/1201/1201.1695.pdf>
+:::
+:::
+::::
+
+## Load balancing method examples
+
+- Diffusion
+  - using e.g. a heat-stencil-like optimizer, but distribute workload instead of temperature
+- Bidding
+  - workload is advertised by worker, others can bid with varying "prices" (e.g. inverse idle metric), highest bid wins
+- Random
+  - randomly select N workers for each chunk of work, assign the one with the least load
+- often inspired by real-life (im)balances
+  - including spatial locality aspect
+  - many often implemented in a hierarchical fashion
+
+## Space-filling curves (e.g. Hilbert)
+
+:::: {.columns}
+::: {.column width="48%"}
+- Map a single-dimensional index onto an n-dimensional problem space
+  - self-avoiding, space-filling
+  - preserve high spatial locality (contrary to e.g. Cartesian partitioning)
+  - comparatively low overhead, efficient load balancing
+- Downside: more complicated boundary definition
+:::
+::: {.column width="52%"}
+![](figs/out/s44_hilbert.svg){width="100%"}
+:::
+::::
+
+## Additional reasons for load balancing
+
+- external load caused by other users
+  - not only on the CPUs, consider e.g. network or I/O
+- heterogeneous systems
+  - e.g. decide how to split work between CPUs and GPUs
+- dynamic availability of additional resources
+  - c.f. cloud computing
+
+## Summary
+
+- domain decomposition
+  - means of controlling communication overhead
+- load (im)balance
+  - static: split the workload evenly among ranks
+  - dynamic: continuously rebalance as required
+
+## Image sources {.smaller}
+
+- **Binary Star System video:** courtesy of Ralf Kissmann & David Huber, University of Innsbruck
+- **Space Weather Prediction:** <https://twitter.com/maven2mars/status/984440044659159040>
+- **Intel Trace Analyzer:** <https://software.intel.com/en-us/articles/understanding-mpi-load-imbalance-with-intel-trace-analyzer-and-collector>
+- **Slack time optimization results:** Rizvandi et al., <https://arxiv.org/ftp/arxiv/papers/1201/1201.1695.pdf>
+
+# Tales from the Proseminar
+
+## Tales from the Proseminar: unrolling
+
+::: {style="margin-bottom: 0.4em;"}
+- Which code version is faster?
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+#define NDIMS 3
+
+int foo(int a) {
+    for(int i = 0; i < NDIMS; ++i) {
+        a *= a;
+    }
+    return a;
+}
+```
+:::
+::: {.column width="50%"}
+```c
+int foo(int a) {
+    a *= a;
+    a *= a;
+    a *= a;
+    return a;
+}
+```
+:::
+::::
+
+## Tales from the Proseminar: unrolling cont'd
+
+- Both versions compiled with gcc 11.2 with `-O0`
+
+![](img/image21.png){.fig-card fig-align="center" height="400"}
+
+## Tales from the Proseminar: unrolling cont'd
+
+- Both versions compiled with gcc 11.2 with `-O1`
+  - See for yourself: <https://godbolt.org/z/s3b4Wv68d>
+
+![](img/image22.png){.fig-card fig-align="center" height="152"}
+
+## Tales from the Proseminar: memory layout
+
+::: {style="margin-bottom: 0.4em;"}
+- Compiled with both `-O0` and `-O3`
+:::
+
+:::: {.columns}
+::: {.column width="66%"}
+```c
+typedef struct Foo {
+    float x;
+    float y;
+    float z;
+} Foo;
+
+#define SIZE 8
+
+int main() {
+    Foo foo[SIZE];
+    float* bar = malloc(3 * SIZE * sizeof(float));
+    ...
+    printf("offset (array): %d\n", (void*)&(foo[1].z)-(void*)foo);
+    printf("offset (struct): %d\n", (void*)&bar[5]-(void*)bar);
+
+    return foo[1].x;
+}
+```
+:::
+::: {.column width="34%"}
+```default
+offset (struct): 20
+offset (array): 20
+```
+:::
+::::

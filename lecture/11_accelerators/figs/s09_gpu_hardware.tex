@@ -1,0 +1,18 @@
+% A CPU next to a GPU, as block diagrams in the style of lecture 01: the CPU
+% has a few big cores (each with two hardware threads sharing its execution
+% units), the GPU has streaming multiprocessors full of small A/F units that
+% share one F/D -- i.e. they must execute SIMD-style. A point-to-point link
+% (e.g. PCIe) connects the two.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_gpu.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \drawcpu{(0,0)}
+  \drawgpu{(7.65,0)}
+  \draw[<->,draw=blu,line width=1.8pt,>={Stealth[round,length=7pt,width=8pt]}]
+    (4.20,3.30) -- (7.57,3.30);
+  \node[text=fg,font=\sffamily\normalsize,align=left,anchor=north]
+    at (5.885,3.0) {point-to-point\\link (e.g. PCIe)};
+\end{tikzpicture}
+\end{document}

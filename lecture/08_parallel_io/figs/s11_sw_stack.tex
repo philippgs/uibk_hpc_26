@@ -1,0 +1,33 @@
+% The general software stack: an application may talk to any layer below it,
+% through a high-level library, MPI I/O, or base I/O directly.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\begin{document}
+\begin{tikzpicture}[x=0.017cm,y=0.017cm,
+    layer/.style={font=\sffamily\small},
+    call/.style={<->,draw=blu,line width=1.1pt,
+                 >={Stealth[round,length=4pt,width=4.5pt]}}]
+  % coordinates are the original slide's pixels; dvisvgm's tight bounding
+  % box always includes the picture's origin, so move the content onto it
+  \begin{scope}[shift={(-354,202)}]
+    \draw[iocompute] (354,-202) rectangle (900,-268);
+    \node[layer,text=onfill] at (627,-235) {Parallel Application (e.g.\ using MPI)};
+    \draw[ioforward] (354,-289) rectangle (772,-355);
+    \node[layer,text=inkdark] at (563,-322) {High-level library (e.g.\ HDF5, netcdf)};
+    \draw[ionet] (354,-376) rectangle (826,-442);
+    \node[layer,text=inkdark] at (590,-409) {MPI I/O};
+    \draw[iostore] (354,-463) rectangle (904,-529);
+    \node[layer,text=inkdark] at (629,-496) {Base I/O (e.g.\ POSIX)};
+    \draw[iodisk] (354,-550) rectangle (904,-616);
+    \node[layer,text=diskink] at (629,-583) {Parallel Filesystem (e.g.\ Lustre, GPFS)};
+
+    \draw[call] (628,-268) -- (628,-289);
+    \draw[call] (563,-355) -- (563,-376);
+    \draw[call] (590,-442) -- (590,-463);
+    \draw[call] (629,-529) -- (629,-550);
+    \draw[call] (800,-268) -- (800,-376);
+    \draw[call] (869,-268) -- (869,-463);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

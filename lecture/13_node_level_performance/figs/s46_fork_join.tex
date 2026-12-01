@@ -1,0 +1,37 @@
+% Slide 46: the fork-join model behind the OpenMP recap. The master thread
+% forks a team of four at the parallel region; the work-shared loop hands two
+% of the eight iterations to each of them; the team joins again at the end.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\tikzset{
+  thr/.style ={draw=accent,line width=1.6pt},
+  th/.style  ={rank,minimum size=0.62cm},
+}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-129,-208)}]
+  % master thread, fork, team, join
+  \draw[thr] (264,210) -- (264,288);
+  \draw[thr] (264,288) -- (456,288);
+  \draw[thr] (264,542) -- (456,542);
+  \draw[thr,->] (264,542) -- (264,622);
+  \foreach \x in {264,328,392,456} \draw[thr] (\x,288) -- (\x,542);
+  \node[th] at (264,248) {};
+  \foreach \x in {264,328,392,456} \node[th] at (\x,328) {};
+  \node[th] at (264,583) {};
+
+  % two loop iterations per thread
+  \foreach \x [count=\k from 0] in {242.4,306.7,370.4,434.4}{%
+    \pgfmathtruncatemacro{\a}{2*\k}
+    \pgfmathtruncatemacro{\b}{2*\k+1}
+    \lanecell{lane0}{\x}{388.9}{22}{111.9}{\a}
+    \lanecell{lane0}{\x+22}{388.9}{22}{111.9}{\b}}
+
+  \draw[decorate,decoration={brace,amplitude=12pt},draw=blu,line width=1.2pt]
+    (222,542) -- (222,288);
+  \node[nl,align=center,anchor=east] at (194,415) {parallel\\region};
+  \draw[decorate,decoration={brace,amplitude=10pt},draw=blu,line width=1.2pt]
+    (492,389) -- (492,501);
+  \node[nl,align=center,anchor=west] at (516,445) {work-\\shared\\loop};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,48 @@
+% Slack time: node B finishes its task early and then waits for node A. Smart
+% DVFS lowers node B's clock frequency instead, so that its task takes just as
+% long -- the wall time stays the same, the energy goes down.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1.15cm,y=1.15cm,
+    axis/.style={->,draw=fg,line width=1.6pt},
+    task/.style={fill=uibkorange,text=inkdark},
+    dep/.style={->,draw=blu,line width=1.4pt,dash pattern=on 5pt off 3.5pt},
+    brace/.style={draw=blu,line width=1.2pt,decorate,
+                  decoration={brace,mirror,amplitude=6pt}}]
+
+  % \node{y}{name} -- one node's frequency-over-time axes, origin at (0,y)
+  \newcommand{\freqaxes}[2]{%
+    \draw[axis] (-0.02,#1) -- (3.66,#1);
+    \draw[axis] (0,#1) -- (0,{#1+1.05});
+    \node[lbl,anchor=south east] at (-0.04,{#1+0.82}) {Freq.};
+    \node[lbl,anchor=east] at (-0.3,{#1+0.3}) {#2};}
+
+  % --- as scheduled ---------------------------------------------------------
+  \freqaxes{0}{Node A}
+  \freqaxes{-1.93}{Node B}
+  \fill[task] (0.28,0.01) rectangle (2.79,0.78);
+  \node[lbl,text=inkdark] at (1.53,0.39) {Task 1};
+  \fill[task] (0.28,-1.92) rectangle (1.74,-1.15);
+  \node[lbl,text=inkdark] at (1.01,-1.535) {Task 2};
+  \draw[dep] (2.79,0.39) -- (3.0,-1.55);
+  \draw[brace] (1.74,-2.0) -- (3.0,-2.0);
+  \node[lbl,anchor=north] at (2.37,-2.2) {Slack time};
+
+  % --- the frequency adjusted ----------------------------------------------
+  \fill[draw=none,fill=blu] (4.16,-0.53) -- (4.6,-0.53) -- (4.6,-0.33)
+    -- (5.05,-0.68) -- (4.6,-1.03) -- (4.6,-0.83) -- (4.16,-0.83) -- cycle;
+
+  \begin{scope}[xshift=6.45*1.15cm]
+    \freqaxes{0}{Node A}
+    \freqaxes{-1.93}{Node B}
+    \fill[task] (0.28,0.01) rectangle (2.79,0.78);
+    \node[lbl,text=inkdark] at (1.53,0.39) {Task 1};
+    \fill[task] (0.28,-1.93) rectangle (2.79,-1.52);
+    \node[lbl,text=inkdark] at (1.53,-1.725) {Task 2};
+    \draw[dep] (2.79,0.39) -- (2.79,-1.5);
+    \draw[brace] (0.28,-2.0) -- (2.79,-2.0);
+    \node[lbl,anchor=north] at (1.53,-2.2) {Freq. adjusted by smart DVFS};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

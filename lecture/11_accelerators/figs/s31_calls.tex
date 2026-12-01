@@ -1,0 +1,17 @@
+% Slide 31: the same virtual call on host and device. The vtable entry holds a
+% host address; copied to the GPU it points nowhere. The double line with the
+% slash through it reads "is not equal to": the pointer does not survive the
+% transfer between RAM and VRAM. Shown next to the photo stack of host, link
+% and GPU, top and bottom text level with the two photos.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    call/.style={text=fg,font=\ttfamily\Large,align=left}]
+  \node[call] at (0,3.55) {call function at\\0x000000A1 (foo)};
+  \draw[draw=blu,line width=1.4pt] (-0.09,2.45) -- (-0.09,-2.45);
+  \draw[draw=blu,line width=1.4pt] ( 0.09,2.45) -- ( 0.09,-2.45);
+  \draw[draw=blu,line width=1.4pt] (-0.55,-0.45) -- (0.55,0.45);
+  \node[call] at (0,-3.55) {call function at\\0x000000A1 (???)};
+\end{tikzpicture}
+\end{document}

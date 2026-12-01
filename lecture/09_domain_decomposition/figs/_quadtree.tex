@@ -1,0 +1,22 @@
+% Shared building block for slides 33 and 34: a quadtree over a square
+% domain whose leaves are assigned to the four ranks -- where there is more
+% work, the leaves are smaller. Not a figure itself -- see tools/build_figs.py.
+
+\newcommand{\qtu}{0.5}   % the smallest leaf, 1/8 of the side
+
+% \quadtree{(x,y)}{leaves} -- top left corner at (x,y); every leaf is
+% col/row/size/rank in units of the smallest leaf, rows running downwards
+\newcommand{\quadtree}[2]{%
+  \begin{scope}[shift={#1}]
+    \edef\qtleaves{#2}%
+    \foreach \c/\r/\s/\k in \qtleaves{%
+      \draw[ddfill=rk\k] ({\c*\qtu},{-\r*\qtu}) rectangle ++({\s*\qtu},{-\s*\qtu});}
+  \end{scope}}
+
+% the decomposition of slide 33, which is also the first step of slide 34
+\newcommand{\qtstatic}{%
+  0/0/4/0,
+  4/0/2/0, 6/0/1/1, 7/0/1/1, 6/1/1/1, 7/1/1/0, 4/2/2/0, 6/2/2/0,
+  0/4/2/2, 0/6/2/2, 2/4/1/2, 3/4/1/2, 2/5/1/2, 3/5/1/3, 2/6/1/2, 3/6/1/3,
+  2/7/1/2, 3/7/1/3,
+  4/4/4/3}

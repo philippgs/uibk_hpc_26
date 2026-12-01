@@ -1,0 +1,5 @@
+kernel,sequential init,parallel init
+copy,27.22,56.655
+scale,25.814,55.576
+add,26.852,59.012
+triad,28.185,60.633

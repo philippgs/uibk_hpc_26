@@ -1,0 +1,14 @@
+% The grid of slide 3 again, now about load: every rank holds the same number
+% of cells, so every rank has (roughly) the same amount of work.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \stencilgrid{0}
+  \node[lbl,anchor=south] (w) at (3.75,0.95) {(roughly) same amount of work};
+  \draw[flow,line width=1.4pt] ([xshift=-6mm]w.south) -- (0.75,-1.75);
+  \draw[flow,line width=1.4pt] ([xshift=4mm]w.south) -- (2.75,-2.75);
+  \stencilframe
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,21 @@
+% The dependency graph the SYCL runtime derives from the accessors of the
+% four submissions on slide 26: Kernel1 and Kernel2 only read buf_a, so they
+% may run in parallel; Kernel3 reads what both wrote (buf_b, buf_c); Kernel4
+% writes buf_d, which Kernel3 also writes, so it has to come after it.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    kn/.style={ellipse,draw=uibkorange!70!black,line width=0.5pt,fill=uibkorange,
+               text=inkdark,font=\sffamily\large,inner sep=0pt,
+               minimum width=3.1cm,minimum height=1.42cm},
+    ed/.style={->,draw=blu,line width=1.3pt,>={Stealth[round,length=6pt,width=6.5pt]}}]
+  \node[kn] (k1) at (-2.45,0)    {Kernel1};
+  \node[kn] (k2) at ( 2.45,0)    {Kernel2};
+  \node[kn] (k3) at (0,-3.30)    {Kernel3};
+  \node[kn] (k4) at (0,-6.60)    {Kernel4};
+  \draw[ed] (k1) -- (k3);
+  \draw[ed] (k2) -- (k3);
+  \draw[ed] (k3) -- (k4);
+\end{tikzpicture}
+\end{document}

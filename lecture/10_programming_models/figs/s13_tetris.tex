@@ -1,0 +1,51 @@
+% "Programming model Tetris": programming models stacked by how much
+% functionality they offer, the higher-level ones resting on the lower-level
+% ones they build upon. Positions are the original slide's, in inches from
+% its top-left corner (one unit, y pointing down), so the deliberately
+% irregular stacking is kept as it was.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1.6cm,y=1.6cm]
+
+  % \model{x}{y}{w}{label} -- a model block, top-left corner (x,y), height 0.70
+  \newcommand{\model}[4]{%
+    \filldraw[fill=uibknavy,draw=blu,line width=0.6pt,rounded corners=4pt]
+      (#1,-#2) rectangle ++(#3,-0.70);
+    \node[text=onfill,font=\sffamily\large,align=center]
+      at ({#1+#3/2},{-#2-0.35}) {#4};}
+
+  % bottom row: the low-level foundations
+  \model{1.13}{5.80}{3.13}{MPI}
+  \model{4.57}{5.80}{3.13}{Pthreads / Windows\\[-2pt]threads}
+  \model{7.97}{5.80}{3.13}{GPU stuff}
+
+  % shared memory and accelerators
+  \model{5.84}{4.97}{1.51}{C++ STL\\[-2pt]Threads}
+  \model{7.70}{4.90}{1.51}{CUDA}
+  \model{9.45}{5.00}{1.51}{OpenCL}
+  \model{4.14}{4.43}{1.51}{OpenMP}
+  \model{6.10}{4.08}{1.51}{Intel TBB}
+  \model{7.96}{3.88}{3.12}{SYCL}
+  \model{7.97}{3.10}{3.12}{Celerity}
+
+  % high-level models
+  \model{2.14}{3.44}{3.13}{HPX}
+  \model{2.91}{2.69}{3.93}{Chapel}
+  \model{7.74}{2.33}{3.13}{X10}
+  \model{1.15}{1.94}{3.53}{AllScale}
+
+  % --- more functionality towards the top ---------------------------------
+  \filldraw[fill=uibkorange,draw=uibkorange!70!black,line width=0.6pt,
+            line join=round]
+    (11.45,-6.19) -- (11.45,-2.99) -- (11.19,-2.99) -- (11.65,-2.49)
+    -- (12.11,-2.99) -- (11.85,-2.99) -- (11.85,-6.19) -- cycle;
+  \node[text=fg,font=\sffamily\large,rotate=-90] at (12.32,-4.43)
+    {functionality};
+
+  % dvisvgm's automatic crop keeps the origin, i.e. the slide's top-left
+  % corner, in the picture; pin the bounding box to the blocks instead
+  \figframe{1.10}{-6.54}{12.60}{-1.90}
+
+\end{tikzpicture}
+\end{document}

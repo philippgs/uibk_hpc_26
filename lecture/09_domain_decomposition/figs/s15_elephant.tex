@@ -1,0 +1,38 @@
+% Non-rectangular domains: an elephant decomposed into four sub-domains by
+% body part -- one rank per colour. The outline was taken over from the
+% original drawing (its Bezier paths, read out of the .pptx), the colours are
+% the deck's four rank colours.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    elol/.style={line width=1.4pt,line join=round},
+    elln/.style={draw=uibknavy,line width=1.4pt,line cap=round}]
+  \filldraw[fill=rk2,draw=uibknavy,elol] (3.554,2.707) ellipse [x radius=1.856, y radius=1.856];
+  \fill[rk2] (3.631,5.157) .. controls (3.372,5.157) and (3.125,5.104) .. (2.901,5.012) .. controls (2.901,5.015) and (2.903,5.020) .. (2.905,5.023) .. controls (1.892,4.740) and (1.149,3.810) .. (1.149,2.706) .. controls (1.149,2.375) and (1.217,2.058) .. (1.337,1.771) .. controls (1.516,1.845) and (1.831,2.077) .. (2.093,2.286) .. controls (2.430,1.763) and (3.420,1.261) .. (3.558,1.261) .. controls (3.698,1.261) and (4.663,1.822) .. (5.007,2.303) .. controls (5.147,2.198) and (5.447,1.949) .. (5.566,1.876) .. controls (5.034,1.218) and (4.219,0.796) .. (3.305,0.796) .. controls (2.639,0.796) and (2.027,1.020) .. (1.536,1.397) .. controls (1.966,0.737) and (2.709,0.302) .. (3.553,0.302) .. controls (4.550,0.302) and (5.404,0.907) .. (5.770,1.771) .. controls (5.771,1.774) and (5.773,1.779) .. (5.775,1.784) .. controls (5.776,1.784) and (5.776,1.784) .. (5.776,1.786) .. controls (5.781,1.799) and (5.786,1.812) .. (5.791,1.825) .. controls (5.793,1.829) and (5.794,1.834) .. (5.796,1.837) .. controls (5.803,1.852) and (5.808,1.865) .. (5.813,1.880) .. controls (5.814,1.883) and (5.816,1.886) .. (5.816,1.890) .. controls (5.822,1.904) and (5.827,1.919) .. (5.832,1.936) .. controls (5.832,1.937) and (5.834,1.939) .. (5.834,1.942) .. controls (5.844,1.969) and (5.852,1.997) .. (5.860,2.023) .. controls (5.867,2.049) and (5.875,2.076) .. (5.882,2.104) .. controls (5.883,2.104) and (5.883,2.105) .. (5.883,2.105) .. controls (5.888,2.123) and (5.892,2.140) .. (5.897,2.158) .. controls (5.897,2.160) and (5.897,2.161) .. (5.898,2.163) .. controls (5.901,2.179) and (5.905,2.196) .. (5.908,2.212) .. controls (5.908,2.216) and (5.910,2.219) .. (5.910,2.222) .. controls (5.913,2.237) and (5.916,2.254) .. (5.918,2.270) .. controls (5.920,2.273) and (5.920,2.277) .. (5.921,2.282) .. controls (5.923,2.296) and (5.926,2.311) .. (5.928,2.326) .. controls (5.931,2.344) and (5.934,2.362) .. (5.936,2.382) .. controls (5.938,2.389) and (5.939,2.394) .. (5.939,2.400) .. controls (5.939,2.405) and (5.941,2.410) .. (5.941,2.415) .. controls (5.943,2.430) and (5.944,2.446) .. (5.946,2.461) .. controls (5.948,2.473) and (5.949,2.484) .. (5.949,2.496) .. controls (5.956,2.565) and (5.959,2.636) .. (5.959,2.706) .. controls (5.959,3.609) and (5.463,4.394) .. (4.731,4.806) .. controls (4.419,5.027) and (4.041,5.157) .. (3.631,5.157) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (1.687,0.517) .. controls (1.687,0.060) and (2.058,0.000) .. (2.515,0.000) .. controls (2.973,0.000) and (3.343,0.060) .. (3.343,0.517) .. controls (3.343,0.975) and (2.956,1.227) .. (2.515,1.345) .. controls (1.829,1.530) and (1.687,0.975) .. (1.687,0.517) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (3.163,0.257) .. controls (3.196,0.134) and (3.097,0.091) .. (2.970,0.057) .. controls (2.843,0.022) and (2.734,0.011) .. (2.701,0.134) .. controls (2.668,0.257) and (2.744,0.386) .. (2.872,0.420) .. controls (3.000,0.453) and (3.130,0.381) .. (3.163,0.257) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (2.326,0.125) .. controls (2.293,0.000) and (2.186,0.012) .. (2.059,0.045) .. controls (1.930,0.080) and (1.831,0.123) .. (1.866,0.249) .. controls (1.899,0.373) and (2.029,0.446) .. (2.156,0.411) .. controls (2.283,0.377) and (2.359,0.249) .. (2.326,0.125) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (2.495,0.189) ellipse [x radius=0.184, y radius=0.146];
+  \filldraw[fill=rk3,draw=uibknavy,elol] (5.421,0.517) .. controls (5.421,0.060) and (5.050,0.000) .. (4.592,0.000) .. controls (4.134,0.000) and (3.762,0.060) .. (3.763,0.517) .. controls (3.762,0.975) and (4.149,1.227) .. (4.592,1.345) .. controls (5.279,1.530) and (5.421,0.975) .. (5.421,0.517) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (5.256,0.257) .. controls (5.291,0.134) and (5.192,0.091) .. (5.063,0.057) .. controls (4.936,0.022) and (4.829,0.011) .. (4.796,0.134) .. controls (4.763,0.257) and (4.839,0.386) .. (4.966,0.420) .. controls (5.094,0.453) and (5.223,0.381) .. (5.256,0.257) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (4.421,0.125) .. controls (4.388,0.000) and (4.281,0.012) .. (4.152,0.045) .. controls (4.025,0.080) and (3.926,0.123) .. (3.959,0.249) .. controls (3.994,0.373) and (4.122,0.446) .. (4.251,0.411) .. controls (4.378,0.377) and (4.454,0.249) .. (4.421,0.125) -- cycle;
+  \filldraw[fill=rk3,draw=uibknavy,elol] (4.593,0.189) ellipse [x radius=0.184, y radius=0.146];
+  \filldraw[fill=rk1,draw=uibknavy,elol] (0.749,5.295) .. controls (1.231,5.692) and (2.182,5.438) .. (2.750,5.274) .. controls (2.440,4.193) and (2.688,3.516) .. (2.422,2.904) .. controls (1.811,2.297) and (0.867,1.629) .. (0.922,2.025) .. controls (1.177,3.931) and (0.001,4.678) .. (0.749,5.295) -- cycle;
+  \filldraw[fill=rk1,draw=uibknavy,elol] (6.315,5.295) .. controls (5.832,5.692) and (4.882,5.438) .. (4.313,5.274) .. controls (4.623,4.193) and (4.376,3.516) .. (4.641,2.904) .. controls (5.251,2.297) and (6.195,1.629) .. (6.142,2.025) .. controls (5.887,3.931) and (7.063,4.678) .. (6.315,5.295) -- cycle;
+  \filldraw[fill=rk0,draw=uibknavy,elol] (3.532,5.465) .. controls (1.767,5.465) and (1.331,4.691) .. (1.632,3.563) .. controls (1.989,2.228) and (3.156,1.663) .. (3.532,1.663) .. controls (3.907,1.663) and (5.079,2.249) .. (5.432,3.563) .. controls (5.733,4.690) and (5.295,5.465) .. (3.532,5.465) -- cycle;
+  \filldraw[fill=onfill,draw=uibknavy,elol] (4.132,4.276) ellipse [x radius=0.384, y radius=0.384];
+  \filldraw[fill=uibknavy,draw=uibknavy,elol] (4.024,4.188) ellipse [x radius=0.128, y radius=0.128];
+  \filldraw[fill=onfill,draw=uibknavy,elol] (2.976,4.276) ellipse [x radius=0.384, y radius=0.384];
+  \filldraw[fill=uibknavy,draw=uibknavy,elol] (3.100,4.188) ellipse [x radius=0.127, y radius=0.128];
+  \filldraw[fill=rk0,draw=uibknavy,elol] (2.850,3.463) .. controls (3.653,0.471) and (2.627,0.562) .. (3.533,0.543) .. controls (4.437,0.527) and (3.460,0.450) .. (4.213,3.463);
+  \draw[elln] (3.312,0.861) -- (3.751,0.861);
+  \draw[elln] (3.357,1.211) -- (3.710,1.211);
+  \draw[elln] (3.357,1.564) -- (3.710,1.564);
+  \draw[elln] (3.312,1.913) -- (3.751,1.913);
+  \draw[elln] (3.268,2.263) -- (3.796,2.263);
+  \draw[elln] (3.223,2.616) -- (3.840,2.616);
+  \draw[elln] (3.134,2.966) -- (3.930,2.966);
+\end{tikzpicture}
+\end{document}

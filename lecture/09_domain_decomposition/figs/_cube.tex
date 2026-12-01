@@ -1,0 +1,54 @@
+% Shared building block for slides 11-13: a 3D heat stencil domain of 4x4x4
+% cells, drawn isometrically like the structured grid of lecture 06 (s19), with
+% the cells coloured by the sub-domain (slab, pole or cube) they belong to.
+% Not a figure itself -- see tools/build_figs.py.
+
+\newcommand{\cbn}{4}       % cells per dimension
+\newcommand{\cbs}{0.9}     % cell size
+% isometric axes: x to the right, y into the page, z up
+\newcommand{\cbx}[3]{{(#1)*\cbs + (#2)*\cbs*0.52}}
+\newcommand{\cby}[3]{{(#3)*\cbs + (#2)*\cbs*0.30}}
+
+% \cbface{{i0}{j0}{k0}}{{i1}{j1}{k1}}{...}{...}{fill} -- one cell face
+\newcommand{\cbface}[5]{%
+  \fill[#5,draw=inkdark,line width=0.5pt]
+    (\cbx#1,\cby#1) -- (\cbx#2,\cby#2) -- (\cbx#3,\cby#3) -- (\cbx#4,\cby#4) -- cycle;}
+
+% \cbowner -- the sub-domain of cell (\i,\j,\k), as a pgfmath expression; two
+% neighbouring sub-domains always differ in its parity, so they get the two
+% shades of orange. Set by each figure:
+%   slabs  \k           poles  \i+\k           cubes  \i+\j+\k
+\newcommand{\cbowner}{0}
+
+% \cbshade{light}{dark} -- sets \cbt to the shade of cell (\i,\j,\k)
+\newcommand{\cbshade}[2]{%
+  \pgfmathtruncatemacro{\cbp}{Mod(\cbowner,2)}%
+  \ifnum\cbp=0 \def\cbt{#2}\else\def\cbt{#1}\fi}
+
+% \cbcube -- the visible faces of the domain (front, top, right) plus the
+% three arrows giving its extent L
+\newcommand{\cbcube}{%
+  % front face (y = 0)
+  \foreach \i in {0,...,3}{\foreach \k in {0,...,3}{%
+    \def\j{0}\cbshade{45}{100}%
+    \cbface{{\i}{0}{\k}}{{\i+1}{0}{\k}}{{\i+1}{0}{\k+1}}{{\i}{0}{\k+1}}{uibkorange!\cbt}}}
+  % top face (z = N)
+  \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{%
+    \def\k{3}\cbshade{45}{100}%
+    \cbface{{\i}{\j}{4}}{{\i+1}{\j}{4}}{{\i+1}{\j+1}{4}}{{\i}{\j+1}{4}}{uibkorange!\cbt}}}
+  % right face (x = N), a shade darker
+  \foreach \j in {0,...,3}{\foreach \k in {0,...,3}{%
+    \def\i{3}\cbshade{45}{100}%
+    \cbface{{4}{\j}{\k}}{{4}{\j+1}{\k}}{{4}{\j+1}{\k+1}}{{4}{\j}{\k+1}}{uibkorange!\cbt!white!80!inkdark}}}
+  % extent
+  \draw[flow,line width=1.6pt] (-0.5,0) -- (-0.5,{4*\cbs});
+  \node[lbl,anchor=east] at (-0.7,{2*\cbs}) {L};
+  \draw[flow,line width=1.6pt] (0,-0.5) -- ({4*\cbs},-0.5);
+  \node[lbl,anchor=north] at ({2*\cbs},-0.7) {L};
+  \draw[flow,line width=1.6pt] ({4*\cbs+0.5},0) -- ++({4*\cbs*0.52*0.75},{4*\cbs*0.30*0.75});
+  \node[lbl,anchor=north west] at ({4*\cbs+0.5+4*\cbs*0.52*0.42},{4*\cbs*0.30*0.42-0.05}) {L};}
+
+% \cubeframe -- common frame (see \figframe in shared/figs/preamble.tex), so
+% s11_slabs, s12_poles and s13_cubes line up when the slides change.
+% Re-derive it with  python tools/build_figs.py --measure s11 s12 s13
+\newcommand{\cubeframe}{\figframe{-1.15}{-1.25}{5.65}{4.8}}

@@ -1,0 +1,11 @@
+% Monte Carlo pi: the ranks simply share the samples among themselves; where
+% a sample lands has nothing to do with which rank drew it.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \mcpi
+  \mcframe
+\end{tikzpicture}
+\end{document}

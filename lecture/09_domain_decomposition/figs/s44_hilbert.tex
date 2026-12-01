@@ -1,0 +1,35 @@
+% Space-filling curve: a Hilbert curve runs through the domain, so cutting it
+% into consecutive pieces gives every rank a compact sub-domain; where there is
+% more work (bottom left), the curve is refined. The cells are coloured by the
+% rank that owns them, as in the original.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\usepackage{xstring}
+\begin{document}
+\begin{tikzpicture}[x=0.25cm,y=0.25cm]
+  % owner of every cell, one string per row, top row first
+  \foreach \row [count=\r from 0] in {
+      11111111111111112222222233333333, 11111111111111112222222233333333,
+      11111111111111112222222233333333, 11111111111111112222222233333333,
+      00001111111111112222333333333333, 00001111111111112222333333333333,
+      00001111111111112222333333333333, 00001111111111112222333333333333,
+      00000000111111112222222233333333, 00000000111111112222222233333333,
+      00000000111111112222222233333333, 00000000111111112222222233333333,
+      00000000111122222222222233333333, 00000000111122222222222233333333,
+      00000000111122222222222233333333, 00000000111122222222222233333333}{%
+    \foreach \c in {0,...,31}{%
+      \StrChar{\row}{\the\numexpr\c+1\relax}[\k]%
+      \fill[rk\k,fill opacity=0.35] (\c,-\r) rectangle ++(1,-1);
+      \draw[rk\k,line width=0.9pt] (\c,-\r) rectangle ++(1,-1);}}
+  % the curve, in cell units
+  \draw[draw=fg,line width=2.6pt,line join=round,line cap=round]
+    (2,-14) -- (2,-12.5) -- (3.5,-12.5) -- (3.5,-14) -- (4.5,-14) -- (6,-14)
+    -- (6,-12.5) -- (4.5,-12.5) -- (4.5,-11.5) -- (6,-11.5) -- (6,-10)
+    -- (4.5,-10) -- (3.5,-10) -- (3.5,-11.5) -- (2,-11.5) -- (2,-10)
+    -- (2,-2) -- (6,-2) -- (6,-6) -- (10,-6) -- (10,-2) -- (14,-2)
+    -- (14,-10) -- (10,-10) -- (10,-14) -- (22,-14) -- (22,-10) -- (18,-10)
+    -- (18,-2) -- (22,-2) -- (22,-6) -- (26,-6) -- (26,-2) -- (30,-2)
+    -- (30,-10) -- (26,-10) -- (26,-14) -- (30,-14);
+\end{tikzpicture}
+\end{document}

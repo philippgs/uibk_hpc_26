@@ -1,0 +1,49 @@
+% Slack time optimisation: node B finishes task 2 early and waits for the
+% message from node A (left). Smart DVFS lowers B's frequency instead, so
+% task 2 takes until the message arrives anyway, at lower power (right).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    task/.style={draw=uibkorange!70!black,line width=0.5pt,fill=uibkorange,
+                 text=inkdark,font=\sffamily\large},
+    axis/.style={->,fg,line width=1.3pt},
+    lbl/.style={text=fg,font=\sffamily\large},
+    mpimsg/.style={->,blu,line width=1.5pt,dash pattern=on 6pt off 4pt},
+    br/.style={decorate,decoration={brace,amplitude=6pt,mirror},
+               draw=blu,line width=1.1pt}]
+
+  % \slackpanel{x offset}{task 2 width}{task 2 height}: both nodes' frequency
+  % over time; node B's axis is the panel's y = 0, node A's sits 3.87 above
+  \newcommand{\slackpanel}[3]{%
+    \begin{scope}[shift={(#1,0)}]
+      \foreach \y/\n in {3.87/A,0/B}{%
+        \draw[axis] (0,\y) -- (7.31,\y);
+        \draw[axis] (0,\y) -- (0,\y+2.10);
+        \node[lbl,anchor=east] at (-0.1,\y+2.0) {Freq.};
+        \node[lbl,anchor=east] at (-0.55,\y+0.58)
+          {Node \n};}
+      \node[task,minimum width=5.04cm,minimum height=1.54cm,anchor=south west,
+            inner sep=0pt] at (0.55,3.87) {Task 1};
+      \node[task,minimum width=#2cm,minimum height=#3cm,anchor=south west,
+            inner sep=0pt] at (0.55,0) {Task 2};
+    \end{scope}}
+
+  % before: task 2 ends early, node B idles until A's message arrives
+  \slackpanel{0}{2.94}{1.54}
+  \draw[mpimsg] (5.59,4.65) -- (5.99,0.78);
+  \draw[br] (3.49,-0.12) -- (5.99,-0.12);
+  \node[lbl] at (4.74,-1.02) {Slack time};
+  \node[lbl] at (7.22,6.78) {MPI communication call};
+  \draw[fg,line width=1.0pt] (7.10,6.42) -- (5.86,2.42);
+
+  % after: node B runs task 2 at a lower frequency until the message is due
+  \draw[fill=blu,draw=none] (8.32,2.22) -- (9.30,2.22) -- (9.30,1.81)
+    -- (10.09,2.51) -- (9.30,3.21) -- (9.30,2.80) -- (8.32,2.80) -- cycle;
+  \slackpanel{12.91}{5.04}{0.83}
+  \draw[mpimsg] (18.50,4.65) -- (18.50,0.45);
+  \draw[br] (13.47,-0.12) -- (18.50,-0.12);
+  \node[lbl] at (15.98,-1.02)
+    {Freq.\ adjusted by smart DVFS};
+\end{tikzpicture}
+\end{document}

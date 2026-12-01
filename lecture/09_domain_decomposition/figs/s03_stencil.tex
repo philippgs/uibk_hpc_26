@@ -1,0 +1,12 @@
+% 2D heat stencil on four ranks, 2x2 blocks: the cells along the cuts
+% (hatched) are the ones whose values have to be exchanged with the
+% neighbouring rank -- the ghost cell exchange.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \stencilgrid{1}
+  \stencilframe
+\end{tikzpicture}
+\end{document}

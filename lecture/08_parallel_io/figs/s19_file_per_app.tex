@@ -1,0 +1,14 @@
+% File access pattern file-per-app: all ranks write into one shared file.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\input{_access.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % one file; its name goes on a segment, clear of the seams between them
+  \accessfiles{0/,0/,0/File0,0/,0/,0/}
+  \accessranks
+  \foreach \k in {0,...,5}{\accesswire{\k}}
+  \accessframe
+\end{tikzpicture}
+\end{document}

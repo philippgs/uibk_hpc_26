@@ -1,0 +1,8 @@
+technology,fraction_percent
+Air Cooling,10
+Direct warm-water cooling (chiller-less),40
+Indirect warm-water cooling (chiller-less),5
+Direct cold-water cooling (chiller based),25
+Indirect cold-water cooling (chiller based),5
+2-Phase cooling,10
+Other: direct warm-water cooling with chillers,5

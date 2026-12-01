@@ -1,0 +1,49 @@
+% LEO4's storage (GPFS) as an instance of the general hardware stack of
+% slide 9: two file servers, two SAS storage nodes and one flash storage node
+% for the meta data. Same layer colours and the same scale as s09; the
+% flash storage node is set apart in purple and its SSD array in a lighter
+% shade than the HDD arrays, as in the original.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\begin{document}
+\begin{tikzpicture}[x=0.017cm,y=0.017cm,
+    desc/.style={text=fg,font=\sffamily\footnotesize,align=center},
+    ptr/.style={->,draw=blu,line width=0.9pt}]
+  % coordinates are the original slide's pixels; dvisvgm's tight bounding
+  % box always includes the picture's origin, so move the content onto it
+  \begin{scope}[shift={(-178,202)}]
+    % wires first, the boxes are drawn over them
+    \foreach \x in {248,558}{\draw[iowire] (\x,-283) -- (\x,-383);}
+    \foreach \x in {215,410,592}{\draw[iowire] (\x,-411) -- (\x,-533);}
+    \draw[iocompute] (178,-202) rectangle (625,-283);
+    \foreach \x in {248,558}{%
+      \draw[ioforward] ({\x-33},-311) rectangle ({\x+33},-355);}
+    \draw[ionet] (178,-383) rectangle (625,-411);
+    \foreach \x in {215,410}{%
+      \draw[iostore] ({\x-33},-450) rectangle ({\x+33},-494);
+      \draw[iodisk]  ({\x-33},-533) rectangle ({\x+33},-577);
+      \node[desc,anchor=east] at ({\x-40},-555) {10x};}
+    \draw[draw=iopurple!70!black,line width=0.5pt,fill=iopurple]
+      (559,-450) rectangle (625,-494);
+    \draw[draw=disklight,line width=0.5pt,fill=disklight] (559,-533) rectangle (625,-577);
+
+    % what the boxes are
+    \draw[ptr] (234,-608) -- (223,-584);
+    \draw[ptr] (402,-608) -- (409,-584);
+    \node[desc,anchor=north] at (318,-610)
+      {Each: RAID5 with 8+1 SAS-HDDs,\\Shared per storage node: 6 hot spares};
+    \draw[ptr] (650,-606) -- (630,-586);
+    \node[desc,anchor=north west] at (640,-610) {RAID5 with 8 SSDs};
+
+    \node[desc,align=left,anchor=west,text width=8.4cm] at (700,-333)
+      {\textbf{2 file servers, each}: 1x 100 Gbit/s Infiniband to compute nodes
+       and 4x 16 Gbit/s Fibre Channel (FC) to storage};
+    \node[desc,text width=8.4cm,anchor=west] at (700,-472)
+      {\textbf{2x SAS storage, each:} 8x 16 Gbit/s FC to I/O layer, total
+       \textasciitilde 65 TB, user data\\[0.5ex]
+       \textbf{1x flash storage:} 8x 16 Gbit/s FC to I/O layer, total
+       \textasciitilde 16 TB, meta data + user data};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

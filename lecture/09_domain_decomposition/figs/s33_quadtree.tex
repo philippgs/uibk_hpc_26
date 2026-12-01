@@ -1,0 +1,12 @@
+% Static load balancing with a quadtree: the domain is split recursively
+% where the predicted work is high, and the leaves are shared out among the
+% ranks so that every rank gets the same amount of work.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\input{_quadtree.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \quadtree{(0,0)}{\qtstatic}
+\end{tikzpicture}
+\end{document}

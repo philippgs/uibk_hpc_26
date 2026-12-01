@@ -1,0 +1,36 @@
+% Power vs. energy: a power trace over time. Energy is the area under it; a
+% sampler only sees f(t) and f(t+1) and approximates the area between the two
+% samples by a rectangle (the average power times the interval).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+% Shown in half a slide, so the text is set larger than the preamble's default.
+\begin{tikzpicture}[x=1cm,y=1cm,lbl/.style={text=fg,font=\sffamily\large}]
+  % the power trace, peaking exactly at the two sampling points
+  \def\trace{(0,0) to[out=72,in=180] (1.55,3.2) to[out=0,in=180] (3.95,0.4)
+    to[out=0,in=180] (6.82,4.28) to[out=0,in=180] (8.70,0.55)
+    to[out=0,in=180] (9.40,0.95) to[out=0,in=105] (9.82,0)}
+
+  % energy: the area under the trace
+  \fill[uibkorange!40] \trace -- cycle;
+  % the sampled approximation: average power over [t, t+1]
+  \fill[blu,fill opacity=0.35] (1.55,0) rectangle (6.82,3.74);
+  \draw[accent,line width=1.6pt] \trace;
+  \draw[blu,line width=1.0pt] (1.55,0) rectangle (6.82,3.74);
+  \draw[blu,line width=1.3pt,dotted] (1.55,3.2) -- (6.82,4.28);
+
+  % sample readings
+  \draw[muted,line width=0.9pt,dash pattern=on 5pt off 3pt] (0,3.2) -- (1.55,3.2);
+  \draw[muted,line width=0.9pt,dash pattern=on 5pt off 3pt] (0,4.28) -- (6.82,4.28);
+  \node[lbl,anchor=east] at (-0.08,3.2) {f(t)};
+  \node[lbl,anchor=east] at (-0.08,4.28) {f(t+1)};
+
+  % axes
+  \draw[->,fg,line width=1.0pt] (0,0) -- (0,6.65);
+  \draw[->,fg,line width=1.0pt] (0,0) -- (10.0,0);
+  \node[lbl,anchor=south,rotate=90] at (-0.12,6.0) {power};
+  \node[lbl,anchor=north] at (9.6,-0.1) {time};
+  \node[lbl,anchor=north] at (1.55,-0.1) {t};
+  \node[lbl,anchor=north] at (6.82,-0.1) {t+1};
+\end{tikzpicture}
+\end{document}

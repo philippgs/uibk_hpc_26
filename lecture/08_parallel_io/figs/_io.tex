@@ -1,0 +1,95 @@
+% Shared building blocks for the storage figures of this deck.
+% Not a figure itself -- tools/build_figs.py skips names starting with "_".
+%
+% The originals give every layer of the I/O stack its own colour and keep it
+% throughout: compute nodes navy, I/O forwarding orange, network light blue,
+% storage nodes green, disk arrays black. Files split into stripes reuse the
+% same palette, one colour per OST. The colours carry that identity, so they
+% are kept; light blue, purple, brown and red are not CI colours and are
+% defined here as fixed fills (like the traffic lights of lecture 00).
+%
+% Only the original's black (disk arrays, OSTs) has to flip: a black box would
+% vanish on the dark slide. It becomes the neutral `muted` role instead, and a
+% lighter tint of it stands in for the original's grey (flash storage, a
+% file as the application sees it).
+
+\definecolor{iocyan}{HTML}{00B0F0}
+\definecolor{iopurple}{HTML}{7030A0}
+\definecolor{iobrown}{HTML}{8D6E63}
+\definecolor{iored}{HTML}{E0342B}
+
+% disklight is the lighter-weight neutral, i.e. the one closer to the slide
+\colorlet{disk}{muted}
+\ifdefined\figlight
+  \colorlet{disklight}{muted!45}
+  \colorlet{diskink}{onfill}
+\else
+  \colorlet{disklight}{muted!55!black}
+  \colorlet{diskink}{inkdark}
+\fi
+
+\tikzset{
+  % --- layers of the hardware / software stack ----------------------------
+  iocompute/.style={draw=blu,line width=0.6pt,fill=uibknavy,text=onfill},
+  ioforward/.style={draw=uibkorange!70!black,line width=0.5pt,fill=uibkorange,
+                    text=inkdark},
+  ionet/.style    ={draw=iocyan!70!black,line width=0.5pt,fill=iocyan,
+                    text=inkdark},
+  iostore/.style  ={draw=uibkgreen!70!black,line width=0.5pt,fill=uibkgreen,
+                    text=inkdark},
+  iodisk/.style   ={draw=disk,line width=0.5pt,fill=disk,text=diskink},
+  iowire/.style   ={draw=blu,line width=1.3pt},
+  % a rank (the originals' black boxes): navy, like the rank circles elsewhere
+  rankbox/.style  ={draw=onfill,line width=0.6pt,fill=uibknavy,text=onfill,
+                    font=\sffamily\small,minimum width=15mm,minimum height=7mm,
+                    inner sep=2pt},
+  iolbl/.style    ={text=fg,font=\sffamily\small,align=center},
+}
+
+% ---------------------------------------------------------------------------
+% ost0..ost5 -- the colour of OST i, ostink0..ostink5 -- the ink on it
+% ---------------------------------------------------------------------------
+\colorlet{ost0}{uibknavy}   \colorlet{ostink0}{onfill}
+\colorlet{ost1}{uibkorange} \colorlet{ostink1}{inkdark}
+\colorlet{ost2}{uibkgreen}  \colorlet{ostink2}{inkdark}
+\colorlet{ost3}{iocyan}     \colorlet{ostink3}{inkdark}
+\colorlet{ost4}{iopurple}   \colorlet{ostink4}{onfill}
+\colorlet{ost5}{iobrown}    \colorlet{ostink5}{onfill}
+
+% ---------------------------------------------------------------------------
+% \iocyl{x}{y}{w}{h}{colour}  -- one cylinder ("can") segment, bottom of its
+% body at y, centred on x. The top lid is a lighter tint of the body. Stacked
+% segments are drawn bottom-up with a small gap (\cylgap), so a sliver of each
+% lid stays visible under the segment above, as in the originals.
+% ---------------------------------------------------------------------------
+\newcommand{\cylry}{0.11}   % vertical radius of the lid ellipse
+\newcommand{\cylgap}{0.05}
+\newcommand{\iocyl}[5]{%
+  \pgfmathsetmacro{\cx}{#1}\pgfmathsetmacro{\cy}{#2}%
+  \pgfmathsetmacro{\crx}{#3/2}\pgfmathsetmacro{\ch}{#4}%
+  \fill[fill=#5] ({\cx-\crx},{\cy+\ch}) -- ({\cx-\crx},\cy)
+    arc[start angle=180,end angle=360,x radius=\crx,y radius=\cylry]
+    -- ({\cx+\crx},{\cy+\ch}) -- cycle;
+  \fill[fill=#5!55] (\cx,{\cy+\ch}) ellipse[x radius=\crx,y radius=\cylry];
+}
+
+% \iostack{x}{y}{w}{h}{list of i/label, top to bottom}
+%   A stack of segments, one per list item, top segment first; the bottom of
+%   the lowest body is at y. Segment i takes the colour of OST i and is
+%   labelled with the (possibly empty) label, e.g. {0/OST0, 1/OST1} or
+%   {0/File0, 0/}. Drawn bottom-up, so that every segment covers the lid
+%   below it.
+\newcommand{\iostack}[5]{%
+  \foreach \o/\l [count=\k from 0] in {#5}{%
+    \expandafter\xdef\csname iostack@o\k\endcsname{\o}%
+    \expandafter\xdef\csname iostack@l\k\endcsname{\l}%
+    \xdef\stackn{\k}}%
+  \foreach \k in {\stackn,...,0}{%
+    \edef\o{\csname iostack@o\k\endcsname}%
+    \edef\l{\csname iostack@l\k\endcsname}%
+    \pgfmathsetmacro{\sy}{#2+(\stackn-\k)*(#4+\cylgap)}%
+    \iocyl{#1}{\sy}{#3}{#4}{ost\o}%
+    \node[text=ostink\o,font=\sffamily\small]
+      at (#1,{\sy+#4/2-0.03}) {\l};%
+  }%
+}

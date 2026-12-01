@@ -1,0 +1,47 @@
+% Landauer's principle: an irreversible gate (AND) maps two input bits to one,
+% erasing information -- which a closed system (the sketchy box) can only pay
+% for with entropy, i.e. heat (the flames). Shown on slides 42 and 43.
+% The flames stand in for the clip art of the original.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    bit/.style={lbl,font=\sffamily\large},
+    wire/.style={blu,line width=1.2pt}]
+  % \flame{(x,y)}: a flame standing on (x,y), about 1.1 x 1.8 cm
+  \newcommand{\flameshape}{%
+    (0,0) .. controls (-0.5,0) and (-0.6,0.45) .. (-0.45,0.8)
+    .. controls (-0.4,0.68) .. (-0.25,0.62)
+    .. controls (-0.35,1.0) and (-0.1,1.3) .. (0.08,1.62)
+    .. controls (0.05,1.3) and (0.25,1.15) .. (0.28,0.95)
+    .. controls (0.35,1.05) .. (0.38,1.2)
+    .. controls (0.62,0.85) and (0.55,0) .. (0,0) -- cycle}
+  \newcommand{\flame}[1]{%
+    \begin{scope}[shift={#1},scale=1.1]
+      \fill[uibkorange] \flameshape;
+      \fill[uibkorange!55,shift={(0.02,0.04)},scale=0.68] \flameshape;
+      \fill[uibkorange!18,shift={(0.03,0.06)},scale=0.40] \flameshape;
+    \end{scope}}
+
+  % the closed system, drawn by hand
+  \pgfmathsetseed{1234}
+  \draw[blu,line width=1.5pt,rounded corners=1.2pt,
+        decorate,decoration={random steps,segment length=7pt,amplitude=0.9pt}]
+    (0,0) -- (8.19,0) -- (8.19,8.0) -- (0,8.0) -- cycle;
+
+  % the gate
+  \node[bit] at (1.98,6.52) {0};
+  \node[bit] at (6.19,6.52) {1};
+  \draw[wire] (1.98,6.15) .. controls (1.98,5.25) and (4.17,5.75) .. (4.17,5.0);
+  \draw[wire,->] (6.19,6.15) .. controls (6.19,5.25) and (4.17,5.75) .. (4.17,4.88);
+  \node[draw=blu,line width=0.6pt,fill=uibknavy,text=onfill,font=\sffamily\large,
+        minimum width=2.21cm,minimum height=1.0cm] (and) at (4.17,4.33) {\&};
+  \draw[wire,->] (and.south) -- (4.17,1.40);
+  \node[bit] at (4.17,0.96) {0};
+
+  % the heat it has to give off
+  \flame{(1.92,3.27)}
+  \flame{(5.94,1.79)}
+  \flame{(5.06,5.91)}
+\end{tikzpicture}
+\end{document}

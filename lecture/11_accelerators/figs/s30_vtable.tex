@@ -1,0 +1,31 @@
+% Virtual function calls in C++: Husky derives from Dog and overrides bark().
+% Each class has a vtable; which bark() runs depends on the runtime type of
+% the object, i.e. on which address its vtable entry holds.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    hd/.style ={draw=blu,line width=0.5pt,fill=uibknavy,text=onfill,
+                minimum height=8mm,inner sep=0pt},
+    row/.style={draw=uibkorange!70!black,line width=0.5pt,fill=uibkorange,
+                text=inkdark,minimum height=9.4mm,inner sep=0pt},
+    cls/.style={font=\sffamily\large,minimum width=33mm},
+    tab/.style={font=\ttfamily\large,minimum width=81mm}]
+
+  % \klass{y}{class}{entry} -- a class with one virtual method and its vtable
+  \newcommand{\klass}[4]{%
+    \node[hd,cls,anchor=north west] (#1h) at (0,#2) {#3};
+    \node[row,cls,anchor=north west] (#1r) at (#1h.south west) {bark()};
+    \node[hd,tab,anchor=north west] (#1vh) at (4.16,#2) {vtable};
+    \node[row,tab,anchor=north west] at (#1vh.south west) {#4};
+    \draw[draw=fg,line width=0.9pt,dash pattern=on 1pt off 1pt]
+      (#1h.east) -- (#1vh.west);}
+
+  \klass{dog}{0}{Dog}{Dog::bark() (0x000000A1)}
+  \klass{husky}{-3.34}{Husky}{Husky::bark() (0x000000BF)}
+
+  % Husky is a Dog
+  \draw[->,draw=blu,line width=1.6pt,>={Stealth[round,length=6pt,width=7pt]}]
+    (huskyh.north) -- (dogr.south);
+\end{tikzpicture}
+\end{document}

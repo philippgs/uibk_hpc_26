@@ -1,0 +1,24 @@
+% The type of API as a spectrum: language -- language extension -- library.
+% Only the double arrow and its three labels are drawn here; the two lists of
+% trade-offs underneath are ordinary slide text in two columns.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    end/.style={text=fg,font=\sffamily\large,align=center,anchor=south}]
+
+  \def\L{20.0}   % arrow length, tip to tip
+  \def\s{0.30}   % half height of the shaft
+  \def\h{0.62}   % half height of the heads
+  \def\k{0.95}   % length of a head
+
+  \filldraw[fill=uibknavy,draw=blu,line width=0.7pt,line join=round]
+    (0,0) -- (\k,\h) -- (\k,\s) -- (\L-\k,\s) -- (\L-\k,\h) -- (\L,0)
+    -- (\L-\k,-\h) -- (\L-\k,-\s) -- (\k,-\s) -- (\k,-\h) -- cycle;
+
+  \node[end] at (0.75,0.95)      {language};
+  \node[end] at ({\L/2},0.95)    {language\\extension};
+  \node[end] at (\L-0.75,0.95)   {library};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,14 @@
+% The host <-> device link drawn between the CPU and GPU photos on slides 15
+% and 31 (the photos themselves stay bitmaps, img/host_cpu_ram.png and
+% img/gpu_tesla.png; the slide stacks photo, this figure, photo).
+%
+% \hostlink{label}{half width} -- a vertical double arrow with its label on
+% the right. The frame is symmetric about the arrow (half width to either
+% side), so centring the figure under the photo centres the arrow; both
+% figures share the frame height, so their arrows come out the same length.
+\newcommand{\hostlink}[2]{%
+  \draw[<->,draw=blu,line width=1.6pt,>={Stealth[round,length=6pt,width=7pt]}]
+    (0,0.85) -- (0,-0.85);
+  \node[text=fg,font=\sffamily\large,align=left,anchor=west]
+    at (0.30,0) {#1};
+  \figframe{-#2}{-0.95}{#2}{0.95}}

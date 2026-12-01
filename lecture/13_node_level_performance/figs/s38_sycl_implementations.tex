@@ -1,0 +1,13 @@
+% Slide 38: SYCL code can be compiled by several SYCL implementations, each of
+% which targets hardware through one or more backends. The same picture as
+% lecture 11's slide 19 (\syclimplementations in shared/figs/sycl.tex), in
+% the older state this appendix shows: AdaptiveCpp still under its former
+% name hipSYCL, and ComputeCpp not yet deprecated.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{sycl.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \syclimplementations[acpp=hipSYCL, computecpp={Compute\\CPP}, current]
+\end{tikzpicture}
+\end{document}

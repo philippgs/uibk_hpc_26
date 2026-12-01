@@ -1,0 +1,13 @@
+% SYCL compilation flow (e.g. AdaptiveCpp): the compiler driver splits the
+% single source into kernel and host code, hands them to the device and the
+% host compiler, and merges the two results into one bundled executable.
+% Files are navy documents with a folded corner, tools are orange ellipses.
+% Shared with lecture 13's appendix: \syclcompileflow in shared/figs/sycl.tex.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{sycl.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \syclcompileflow
+\end{tikzpicture}
+\end{document}

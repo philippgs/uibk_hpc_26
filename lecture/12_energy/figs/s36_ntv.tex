@@ -1,0 +1,27 @@
+% Energy per operation over supply voltage: it falls with the voltage down to
+% a minimum just above the transistors' threshold, then rises again below it,
+% where leakage dominates the ever longer operations.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    region/.style={blu,line width=1.4pt,dash pattern=on 6pt off 4pt}]
+  % the three operating regions
+  \foreach \x in {3.15,6.27,9.67} {\draw[region] (\x,0.12) -- (\x,5.70);}
+  \node[lbl,font=\sffamily\normalsize] at (1.65,6.2) {Sub-threshold};
+  \node[lbl,font=\sffamily\normalsize] at (4.71,6.2) {Near-threshold};
+  \node[lbl,font=\sffamily\normalsize] at (7.96,6.2) {Super-threshold};
+
+  % energy per operation
+  \draw[accent,line width=1.8pt]
+    (0.73,2.65) .. controls (1.6,1.2) and (2.3,0.85) .. (3.15,0.85)
+    .. controls (4.2,0.85) and (5.2,1.7) .. (6.27,2.6) -- (10.0,5.67);
+
+  % axes
+  \draw[->,fg,line width=1.2pt] (-0.94,0) -- (10.2,0);
+  \draw[->,fg,line width=1.2pt] (0,-0.69) -- (0,6.0);
+  \node[lbl,font=\sffamily\normalsize,anchor=north east] at (10.2,-0.12) {Voltage};
+  \node[lbl,font=\sffamily\normalsize,anchor=south east,rotate=90]
+    at (-0.12,6.0) {Energy per operation};
+\end{tikzpicture}
+\end{document}

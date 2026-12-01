@@ -1,0 +1,29 @@
+% The SYCL queue: two submissions return immediately on the host. K1 starts
+% right away; K2 depends on K1 through a buffer accessor, so it waits and is
+% run once K1 has finished. q.wait() blocks the host until both are done.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_timeline.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    kern/.style={container,font=\sffamily\large,minimum width=7.4mm}]
+  \hdtimelines{4.2}{7.4}
+
+  \draw[tlctrl] (0,-0.55) -- (4.10,-1.30);
+  \node[tlcall] at (-0.15,-0.55) {q.submit(...)};
+  \node[kern,minimum height=23mm,anchor=north] at (4.2,-1.30) {K1};
+
+  \draw[tlctrl] (0,-1.55) -- (3.30,-2.30);
+  \node[tlcall] at (-0.15,-1.55) {q.submit(...)};
+  % K2 has to wait for K1 ...
+  \node[kern,minimum height=9mm,anchor=north] (k2) at (3.30,-2.30) {K2};
+  % ... and moves onto the accelerator once K1 is done
+  \node[kern,minimum height=9mm,anchor=north] at (4.2,-3.70) {K2};
+  \draw[->,draw=blu,line width=2.2pt,rounded corners=4pt,
+        >={Stealth[round,length=6pt,width=7pt]}]
+    (k2.south) -- (3.30,-4.15) -- (3.76,-4.15);
+
+  \draw[tlctrl] (4.10,-4.62) -- (0.06,-5.40);
+  \node[tlcall] at (-0.15,-5.40) {q.wait()};
+\end{tikzpicture}
+\end{document}

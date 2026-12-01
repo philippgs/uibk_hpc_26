@@ -1,0 +1,41 @@
+% Mapping software to hardware: the programmer asks for a range of threads
+% (logical software view); the hardware groups them into thread blocks made
+% of fixed-size warps / wavefronts of 32 threads; the blocks are scheduled
+% onto the GPU's streaming multiprocessors (the GPU of slide 9).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_gpu.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    stepar/.style={->,draw=blu,line width=2.4pt,>={Stealth[round,length=8pt,width=9pt]}},
+    capt/.style ={text=fg,font=\sffamily\normalsize,align=center}]
+
+  % ------------------------------------------------------------------ software
+  \node[capt,anchor=south] at (2.55,4.85) {logical software view};
+  \threads{(0.45,3.25)}{13}{0.13}{1.20}{blu}
+  \node[text=blu,font=\sffamily\bfseries\normalsize] at (2.56,2.18) {....};
+  \threads{(3.10,3.25)}{13}{0.13}{1.20}{blu}
+  % the range of threads, in round brackets as in the original
+  \draw[draw=blu,line width=0.8pt] (0.30,3.65) to[out=200,in=160] (0.30,1.70);
+  \draw[draw=blu,line width=0.8pt] (4.81,3.65) to[out=-20,in=20] (4.81,1.70);
+
+  \draw[stepar] (5.35,2.55) -- (6.75,2.55);
+
+  % ---------------------------------------------------------- thread block
+  \node[capt,anchor=south] at (9.65,4.55)
+    {logical hardware view of\\warps (Nvidia) / wavefronts (AMD)};
+  \draw[draw=fg,line width=0.8pt] (7.10,0) rectangle (12.20,4.50);
+  \foreach \lab [count=\i from 0] in {32 Threads (=warp),warp,warp,warp}{%
+    \begin{scope}[yshift={-\i*0.97cm}]
+      \fill[uibkorange] (7.25,3.38) rectangle (12.05,4.30);
+      \threads{(7.42,4.12)}{8}{0.10}{0.56}{onfill}
+      \node[text=inkdark,font=\sffamily\normalsize] at (10.30,3.84) {\lab};
+    \end{scope}}
+  \node[capt,anchor=south west] at (7.18,0.02) {thread block};
+
+  \draw[stepar] (12.55,2.55) -- (13.95,2.55);
+
+  % -------------------------------------------------------------------- GPU
+  \drawgpu{(14.30,-0.55)}
+\end{tikzpicture}
+\end{document}

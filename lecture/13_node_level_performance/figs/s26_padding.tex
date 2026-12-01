@@ -1,0 +1,21 @@
+% Padding: each partial sum now sits at the start of its own cache line, so
+% core 0 and core 1 work on different lines and nothing is invalidated -- at
+% the price of seven unused slots per line.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\begin{document}
+\begin{tikzpicture}[px]
+  \cachehierarchy
+  \cacheline{822.4}{232.4}{lane0,lanee,lanee,lanee}
+  \cacheline{822.4}{246.0}{lane1,lanee,lanee,lanee}
+  \cacheline{822.4}{346.2}{lane0,lanee,lanee,lanee}
+  \cacheline{822.4}{359.8}{lane1,lanee,lanee,lanee}
+  \cacheline{704.3}{461.1}{lane0,lanee,lanee,lanee}
+  \cacheline{941.4}{461.1}{lane1,lanee,lanee,lanee}
+  % the slot each core actually accesses
+  \draw[access,draw=lane0ink] (731.4,516.7) -- (731.4,476.0);
+  \draw[access,draw=lane1ink] (968.5,516.7) -- (968.5,476.0);
+  \cacheframe
+\end{tikzpicture}
+\end{document}

@@ -87,6 +87,9 @@ $chrome-scale: var(--slide-scale, 1);
   background: #f4f6f8;
   padding: 0.5em 0.7em;
   border-radius: 6px;
+  // the card's padding counts towards width="100%", or the card would stick
+  // out of its column by exactly that padding
+  box-sizing: border-box;
 }
 
 // A simple row of images (several photos side by side on one slide).

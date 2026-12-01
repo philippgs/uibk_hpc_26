@@ -1,0 +1,16 @@
+% Stripe size and stripe count: the same file of six stripes on one, two and
+% six OSTs.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    capt/.style={text=fg,font=\sffamily\small,align=center,anchor=north}]
+  \iostack{0}{0}{1.6}{0.95}{0/OST0,0/OST0,0/OST0,0/OST0,0/OST0,0/OST0}
+  \iostack{2.9}{0}{1.6}{0.95}{0/OST0,1/OST1,0/OST0,1/OST1,0/OST0,1/OST1}
+  \iostack{5.8}{0}{1.6}{0.95}{0/OST0,1/OST1,2/OST2,3/OST3,4/OST4,5/OST5}
+  \node[capt] at (0,-0.30)   {Stripe size x,\\stripe count 1};
+  \node[capt] at (2.9,-0.30) {Stripe size x,\\stripe count 2};
+  \node[capt] at (5.8,-0.30) {Stripe size x,\\stripe count > 5};
+\end{tikzpicture}
+\end{document}

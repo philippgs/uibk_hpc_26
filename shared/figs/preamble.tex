@@ -12,8 +12,10 @@
 % ---------------------------------------------------------------------------
 % Match the deck's typography: Carlito is metric-compatible with Calibri and is
 % exactly what uibk.scss asks for; Inconsolata stands in for Consolas.
+% Lining figures, like Calibri on the slides: Carlito's default old-style
+% figures turn "Rank0" into "Ranko" and "t=0" into "t=o".
 \usepackage[T1]{fontenc}
-\usepackage{carlito}
+\usepackage[lf]{carlito}
 \usepackage[varqu,varl]{inconsolata}
 \renewcommand{\familydefault}{\sfdefault}
 
@@ -43,6 +45,9 @@
 %   accent  CI orange used as a *line* (too pale on white)  flips
 %   onfill  ink and strokes on top of a navy fill           constant
 %   inkdark ink on top of an orange or green fill           constant
+%   figcyan, figgreen  two more series colours, to tell four things apart
+%           (ranks, ...) next to accent and fg; the cyan and green of the
+%           chart palette in figtheme.py, so figures and charts agree   flips
 \definecolor{onfill}{HTML}{F2F4F7}    % on navy
 \definecolor{inkdark}{HTML}{10243A}   % on orange / green
 \ifdefined\figlight
@@ -50,11 +55,15 @@
   \definecolor{blu}{HTML}{003361}     % the CI navy itself carries the linework
   \definecolor{muted}{HTML}{55657A}
   \colorlet{accent}{uibkorange!80!black}
+  \definecolor{figcyan}{HTML}{0E7C8E}
+  \definecolor{figgreen}{HTML}{5C8A22}
 \else
   \definecolor{fg}{HTML}{F2F4F7}      % primary text / neutral strokes
   \definecolor{blu}{HTML}{7FB0E0}     % lightened navy: structural lines
   \definecolor{muted}{HTML}{9FB0C3}   % secondary text
   \colorlet{accent}{uibkorange}
+  \definecolor{figcyan}{HTML}{5BC8D8}
+  \definecolor{figgreen}{HTML}{A9CC5B}
 \fi
 
 % --- Fixed frames for figure variants --------------------------------------

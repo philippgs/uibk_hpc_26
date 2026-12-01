@@ -1,0 +1,18 @@
+% Slide 10: the register width each group of x86 SIMD extensions works with.
+% Only the braces and their labels; the list itself is Markdown on the slide,
+% so the brace positions follow its line pitch (one item = 50.9 px, and the figure is shown at 1 unit = 1 px).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\newcommand{\widthbrace}[3]{% y top, y bottom, label
+  \draw[decorate,decoration={brace,amplitude=6pt},draw=blu,line width=1.0pt]
+    (100,{#2-2}) -- (100,{#1+2});
+  \node[nl,anchor=east] at (84,{(#1+#2)/2}) {#3};}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-46,0)}]
+  \widthbrace{0}{50.9}{64}
+  \widthbrace{50.9}{305.4}{128}
+  \widthbrace{305.4}{407.2}{256}
+  \widthbrace{407.2}{458.1}{512}
+\end{tikzpicture}
+\end{document}

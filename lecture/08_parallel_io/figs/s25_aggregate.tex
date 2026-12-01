@@ -1,0 +1,12 @@
+% Aggregating a strided file access: the elements a vector datatype selects
+% are written as one contiguous request, which storage media prefer.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{mem.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \memstrip{(0,1.45)}{o/, o/, e/, o/, o/, e/, o/, o/}
+  \draw[->,draw=blu,line width=1.4pt] ({4*\memw},1.30) -- ({4*\memw},0.70);
+  \memstrip{({\memw},0)}{o/, o/, o/, o/, o/, o/}
+\end{tikzpicture}
+\end{document}

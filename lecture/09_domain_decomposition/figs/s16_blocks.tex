@@ -1,0 +1,18 @@
+% 10x10 heat stencil, 25 cells per rank as 5x5 blocks: only 36 of the 100
+% cells sit at a sub-domain border (hatched), at most 9 of a rank's 25.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \renewcommand{\ddowner}[2]{2*floor((#1)/5)+floor((#2)/5)}
+  \ddgrid{10}{1}
+  \draw[ddsplit] (-1.5,-2.5) -- (6.5,-2.5);
+  \draw[ddsplit] (2.5,0.45) -- (2.5,-5.45);
+  \ddrank{(-1.05,-1.25)}{0}
+  \ddrank{(6.95,-1.25)}{1}
+  \ddrank{(-1.05,-3.75)}{2}
+  \ddrank{(6.95,-3.75)}{3}
+  \tenframe
+\end{tikzpicture}
+\end{document}

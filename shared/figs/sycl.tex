@@ -1,0 +1,170 @@
+% Shared SYCL figures of lecture 11 (s19, s22) and of the SYCL appendix of
+% lecture 13 (s38, s39), which is an older copy of the same material. Lives in
+% shared/figs, which is on TEXINPUTS and is never scanned for figures, so any
+% deck can \input it. Both use the same three levels of colour: the SYCL
+% source green, the implementations / tools orange, backends / files navy.
+%
+% Note that tools/build_figs.py does not track this file: after changing it,
+% rebuild the two decks with --force.
+
+% the "deprecated" stamp; the same red as deck 11's figs/_colors.tex (and the
+% traffic light of lecture 00), defined here only if the deck has not
+\providecolor{warnred}{HTML}{E53935}
+
+\tikzset{
+  sycl el/.style  ={ellipse,inner sep=1pt,minimum width=2.75cm,minimum height=1.22cm,
+                    font=\sffamily\normalsize,align=center},
+  sycl src/.style ={sycl el,draw=uibkgreen!70!black,fill=uibkgreen,text=inkdark},
+  sycl impl/.style={sycl el,draw=uibkorange!70!black,fill=uibkorange,text=inkdark},
+  sycl be/.style  ={sycl el,draw=blu,line width=0.5pt,fill=uibknavy,text=onfill},
+  sycl tgt/.style ={text=fg,font=\sffamily\normalsize,align=center},
+  sycl arrow/.style={->,draw=blu,>={Stealth[round,length=5pt,width=5.5pt]}},
+  sycl ed/.style  ={sycl arrow,line width=1.1pt},
+}
+
+% ---------------------------------------------------------------------------
+% \syclimplementations[keys] -- (some) SYCL implementations with their
+% backends and the hardware they reach. One SYCL source (centre) fans out to
+% the implementations, each of which drives one or more backends, with the
+% hardware named next to them. The original coloured each implementation
+% family differently; here the graph's edges carry the grouping and the
+% colours mark the three levels instead. Keys:
+%   acpp=<label>        the AdaptiveCpp node (it was called hipSYCL before
+%                       2023), default Adaptive\\Cpp
+%   computecpp=<label>  the ComputeCpp node, default Compute\\Cpp
+%   deprecated          ComputeCpp's branch is faded and stamped (default)
+%   current             ... or shown like the others
+% ---------------------------------------------------------------------------
+\newif\ifsyclcppdeprecated
+\pgfkeys{/sycl/.is family, /sycl,
+  acpp/.initial={Adaptive\\Cpp},
+  computecpp/.initial={Compute\\Cpp},
+  deprecated/.code={\syclcppdeprecatedtrue},
+  current/.code={\syclcppdeprecatedfalse},
+}
+\newcommand{\syclimplementations}[1][]{%
+  \begin{scope}
+  \pgfkeys{/sycl,deprecated,#1}
+  \node[sycl src]  (sycl) at (0,0)        {SYCL code};
+
+  % ------------------------------------------------------------ DPC++ (left)
+  \node[sycl impl] (dpc) at (-4.6,0.8)    {DPC++};
+  \foreach \lab/\t/\y [count=\i] in {Host/Any CPU/3.3,
+      {OpenCL+\\SPIR-V}/{Intel CPUs,\\GPUs, FPGAs}/1.9,
+      CUDA/Nvidia GPUs/-0.06,
+      {Level\\Zero}/Intel GPUs/-1.76}{%
+    \node[sycl be] (d\i) at (-8.48,\y) {\lab};
+    \node[sycl tgt] at (-11.15,\y) {\t};
+    \draw[sycl ed] (dpc.west) to[out=180,in=0] (d\i.east);}
+
+  % ------------------------------------------- sycl-gtx and neoSYCL (left)
+  \node[sycl impl] (gtx) at (-4.64,-3.42) {sycl-gtx};
+  \node[sycl be]   (ocl) at (-8.48,-3.42) {OpenCL\\1.2};
+  \node[sycl tgt]        at (-11.15,-3.42) {Any OpenCL\\1.2 device};
+  \draw[sycl ed] (gtx) -- (ocl);
+  \node[sycl impl] (neo) at (-4.64,-5.16) {neoSYCL};
+  \node[sycl be]   (veo) at (-8.48,-5.16) {VEO};
+  \node[sycl tgt]        at (-11.15,-5.16) {NEC SX-Aurora\\TSUBASA};
+  \draw[sycl ed] (neo) -- (veo);
+
+  \draw[sycl ed] (sycl.west) to[out=180,in=0]  (dpc.east);
+  \draw[sycl ed] (sycl.west) to[out=190,in=20] (gtx.east);
+  \draw[sycl ed] (sycl.west) to[out=200,in=30] (neo.north east);
+
+  % ------------------------------------------------ AdaptiveCpp (right)
+  \node[sycl impl] (acpp) at (4.32,1.2)   {\pgfkeysvalueof{/sycl/acpp}};
+  \foreach \lab/\t/\y [count=\i] in {CUDA/Nvidia GPUs/3.3,
+      {Level\\Zero}/Intel GPUs/1.9,
+      ROCm/AMD GPUs/0.5,
+      OpenMP/Any CPU/-0.9}{%
+    \node[sycl be] (a\i) at (8.24,\y) {\lab};
+    \node[sycl tgt] at (10.75,\y) {\t};
+    \draw[sycl ed] (acpp.east) to[out=0,in=180] (a\i.west);}
+
+  % ---------------------------------------------------- triSYCL (right)
+  \node[sycl impl] (tri) at (4.52,-1.5)   {triSYCL};
+  \foreach \lab/\t/\y [count=\i] in {TBB/Any CPU/-2.32,
+      {OpenCL+\\SPIR-df}/Xilinx FPGAs/-3.72,
+      OpenMP/Any CPU/-5.14}{%
+    \node[sycl be] (t\i) at (8.24,\y) {\lab};
+    \node[sycl tgt] at (10.75,\y) {\t};
+    \draw[sycl ed] (tri.east) to[out=0,in=180] (t\i.west);}
+
+  \draw[sycl ed] (sycl.east) to[out=0,in=180] (acpp.west);
+  \draw[sycl ed] (sycl.east) to[out=0,in=180] (tri.west);
+
+  % ------------------------------------------------------------ ComputeCpp
+  \ifsyclcppdeprecated
+    \tikzset{sycl old/.style={opacity=0.35,transparency group}}%
+  \else
+    \tikzset{sycl old/.style={}}%
+  \fi
+  \begin{scope}[sycl old]
+    \node[sycl impl] (cc) at (0.94,-2.02) {\pgfkeysvalueof{/sycl/computecpp}};
+    \node[sycl be] (c1) at (-1.10,-3.75) {OpenCL+\\PTX};
+    \node[sycl be] (c2) at (1.62,-3.95)  {Host};
+    \node[sycl be] (c3) at (4.40,-3.75)  {OpenCL+\\SPIR/SPIR-V};
+    \node[sycl tgt] at (-1.10,-4.95) {Nvidia GPUs};
+    \node[sycl tgt] at (1.62,-4.95)  {Any CPU};
+    \node[sycl tgt,anchor=north] at (4.40,-4.62)
+      {Intel CPUs, GPUs,\\AMD GPUs, ARM Mali,\\Renesas R-Car};
+    \draw[sycl ed] (sycl.south) to[out=-90,in=90] (cc.north);
+    \foreach \i in {1,2,3}{\draw[sycl ed] (cc) -- (c\i);}
+  \end{scope}
+  \ifsyclcppdeprecated
+    \node[draw=warnred,line width=2pt,text=warnred,font=\sffamily\bfseries\LARGE,
+          rotate=-27,inner xsep=10pt,inner ysep=3pt] at (1.30,-2.95) {deprecated};
+  \fi
+
+  % ----------------------------------------------------------- caption
+  \node[sycl tgt] (impls) at (-0.20,3.20) {SYCL implementations};
+  \draw[draw=fg,line width=1.1pt] (impls.south west) ++(0.6,0) -- (dpc.north east);
+  \draw[draw=fg,line width=1.1pt] (impls.south east) ++(-0.6,0) -- (acpp.north west);
+  \end{scope}%
+}
+
+% ---------------------------------------------------------------------------
+% \syclcompileflow -- the compilation flow of a SYCL implementation (e.g.
+% AdaptiveCpp): the compiler driver splits the single source into kernel and
+% host code, hands them to the device and the host compiler, and merges the
+% two results into one bundled executable. Files are navy documents with a
+% folded corner, tools are orange ellipses.
+% ---------------------------------------------------------------------------
+\tikzset{
+  sycl tool/.style={ellipse,draw=uibkorange!70!black,line width=0.5pt,fill=uibkorange,
+                    text=inkdark,font=\sffamily\normalsize,align=center,inner sep=0pt,
+                    minimum width=2.8cm,minimum height=1.36cm},
+  sycl file/.style={text=onfill,font=\sffamily\normalsize,align=center,inner sep=0pt},
+  sycl flow/.style={sycl arrow,line width=1.2pt},
+}
+
+% \sycldoc{name}{x}{y}{w}{h}{text} -- a file: navy, bottom right corner folded
+\newcommand{\sycldoc}[6]{%
+  \pgfmathsetmacro{\xa}{#2-#4/2}\pgfmathsetmacro{\xb}{#2+#4/2}
+  \pgfmathsetmacro{\ya}{#3-#5/2}\pgfmathsetmacro{\yb}{#3+#5/2}
+  \def\f{0.26}
+  \filldraw[fill=uibknavy,draw=blu,line width=0.5pt]
+    (\xa,\ya) -- ({\xb-\f},\ya) -- (\xb,{\ya+\f}) -- (\xb,\yb) -- (\xa,\yb) -- cycle;
+  \filldraw[fill=uibknavy!55!black,draw=blu,line width=0.5pt]
+    ({\xb-\f},\ya) -- ({\xb-\f},{\ya+\f}) -- (\xb,{\ya+\f}) -- cycle;
+  \node[sycl file,minimum width=#4 cm,minimum height=#5 cm] (#1) at (#2,#3) {#6};}
+
+\newcommand{\syclcompileflow}{%
+  \sycldoc{src}{-2.74}{0.04}{1.54}{1.80}{Source\\(C++)}
+  \node[sycl tool] (cd1) at (0,0) {Compiler\\Driver};
+  \sycldoc{kern}{0}{2.84}{1.54}{1.90}{Kernel\\Code}
+  \sycldoc{host}{0}{-2.80}{1.54}{1.90}{Host\\Code}
+  \node[sycl tool] (dev) at (3.38,2.82)  {Device\\Compiler};
+  \node[sycl tool] (hc)  at (3.38,-2.82) {Host\\Compiler};
+  \node[sycl tool] (cd2) at (3.38,0)     {Compiler\\Driver};
+  \sycldoc{exe}{6.62}{0}{2.30}{2.66}{Bundled\\Executable}
+
+  \draw[sycl flow] (src) -- (cd1);
+  \draw[sycl flow] (cd1) -- (kern);
+  \draw[sycl flow] (cd1) -- (host);
+  \draw[sycl flow] (kern) -- (dev);
+  \draw[sycl flow] (host) -- (hc);
+  \draw[sycl flow] (dev) -- (cd2);
+  \draw[sycl flow] (hc)  -- (cd2);
+  \draw[sycl flow] (cd2) -- (exe);
+}

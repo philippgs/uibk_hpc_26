@@ -1,0 +1,15 @@
+% (Some) SYCL implementations with their backends and hardware targets.
+% One SYCL source (green, centre) fans out to the implementations (orange),
+% each of which drives one or more backends (navy) that reach the hardware
+% named next to them. ComputeCpp is deprecated: its branch is faded and
+% stamped, as in the original. The picture itself is shared with lecture 13's
+% appendix: \syclimplementations in shared/figs/sycl.tex.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_colors.tex}
+\input{sycl.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \syclimplementations[acpp={Adaptive\\Cpp}, deprecated]
+\end{tikzpicture}
+\end{document}

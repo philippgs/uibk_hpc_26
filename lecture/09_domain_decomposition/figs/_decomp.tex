@@ -1,0 +1,104 @@
+% Shared building blocks of this deck: the four rank colours, the 2D heat
+% stencil decompositions (slides 3, 4, 16) and the Monte Carlo pi samples
+% (slides 3, 4). Not a figure itself -- see tools/build_figs.py.
+
+% --- Rank colours -----------------------------------------------------------
+% The original tells its four ranks apart by colour (red, cyan, black, green)
+% throughout. Kept, as the same four series colours the charts of this deck
+% use (orange, cyan, fg, green in shared/figs/figtheme.py), so a rank has one
+% colour in every figure and chart. All four are theme roles of the shared
+% preamble, so the light variant darkens them until they read on white.
+\colorlet{rk0}{accent}
+\colorlet{rk1}{figcyan}
+\colorlet{rk2}{fg}
+\colorlet{rk3}{figgreen}
+
+\tikzset{
+  % the dashed cut between two sub-domains
+  ddsplit/.style={draw=blu,line width=1.6pt,dash pattern=on 5pt off 3.5pt},
+  % a rank's own cell / a cell at the sub-domain border (ghost cell exchange)
+  ddcell/.style={draw=#1,line width=0.6pt},
+  ddghost/.style={draw=#1,line width=0.6pt,pattern=north east lines,
+                  pattern color=#1},
+  % a solid sub-region of rank #1 (quadtree, triangle)
+  ddfill/.style={fill=#1,draw=uibknavy,line width=1.6pt},
+}
+
+% --- 2D heat stencil decomposition -------------------------------------------
+\newcommand{\ddc}{0.5}   % cell size
+
+% \ddowner{row}{col} -- which rank owns a cell, as a pgfmath expression.
+% A figure sets it before drawing, e.g. 2x2 blocks of an 8x8 grid:
+%   \renewcommand{\ddowner}[2]{2*floor((#1)/4)+floor((#2)/4)}
+\newcommand{\ddowner}[2]{0}
+
+% \ddgrid{N}{ghosts 1/0} -- an NxN grid, top left corner at the origin, rows
+% running downwards. Every cell is outlined in its owner's colour; with
+% ghosts=1, a cell next to another rank's cell is hatched, as its value has to
+% be exchanged with that neighbour.
+\newcommand{\ddgrid}[2]{%
+  \foreach \r in {0,...,\the\numexpr#1-1\relax}{%
+    \foreach \c in {0,...,\the\numexpr#1-1\relax}{%
+      \pgfmathtruncatemacro{\ddo}{\ddowner{\r}{\c}}%
+      \pgfmathtruncatemacro{\ddh}{#2 && (
+          (\r>0 && \ddowner{\r-1}{\c}!=\ddo) || (\r<#1-1 && \ddowner{\r+1}{\c}!=\ddo) ||
+          (\c>0 && \ddowner{\r}{\c-1}!=\ddo) || (\c<#1-1 && \ddowner{\r}{\c+1}!=\ddo))}%
+      \ifnum\ddh=1
+        \draw[ddghost=rk\ddo] ({\c*\ddc},{-\r*\ddc}) rectangle ++(\ddc,-\ddc);
+      \else
+        \draw[ddcell=rk\ddo] ({\c*\ddc},{-\r*\ddc}) rectangle ++(\ddc,-\ddc);
+      \fi}}}
+
+% \ddrank{(x,y)}{k} -- a "Rank k" label
+\newcommand{\ddrank}[2]{\node[text=fg] at #1 {Rank #2};}
+
+% \stencilgrid{ghosts 1/0} -- slides 3 and 4: an 8x8 grid in 2x2 blocks,
+% with the two cuts and the rank labels
+\newcommand{\stencilgrid}[1]{%
+  \renewcommand{\ddowner}[2]{2*floor((##1)/4)+floor((##2)/4)}%
+  \ddgrid{8}{#1}
+  \draw[ddsplit] (-1.9,-2) -- (5.9,-2);
+  \draw[ddsplit] (2,0.9) -- (2,-4.9);
+  \ddrank{(-1.05,-0.85)}{0}
+  \ddrank{(5.05,-0.85)}{1}
+  \ddrank{(-1.05,-3.15)}{2}
+  \ddrank{(5.05,-3.15)}{3}}
+
+% \stencilframe -- common frame (see \figframe in shared/figs/preamble.tex):
+% slides 3 and 4 show the same grid in turn, so s03_stencil and s04_stencil
+% must line up. Re-derive it with
+%   python tools/build_figs.py --measure s03_stencil s04_stencil
+% if one of them grows.
+\newcommand{\stencilframe}{\figframe{-1.95}{-4.95}{6.05}{1.5}}
+
+% --- Monte Carlo pi ----------------------------------------------------------
+% The 34 samples of the original (position in the unit square / rank), so
+% the picture stays the same; no rank owns a region of the square.
+\newcommand{\mcsamples}{%
+  0.265/0.809/1, 0.500/0.850/0, 0.370/0.491/2, 0.681/0.650/2, 0.845/0.348/3,
+  0.244/0.281/2, 0.628/0.343/0, 0.706/0.789/0, 0.267/0.669/0, 0.830/0.599/0,
+  0.480/0.118/1, 0.649/0.182/0, 0.540/0.491/2, 0.151/0.388/1, 0.134/0.607/0,
+  0.469/0.259/3, 0.758/0.480/3, 0.305/0.122/3, 0.910/0.102/1, 0.948/0.181/3,
+  0.935/0.850/0, 0.189/0.964/2, 0.068/0.102/2, 0.902/0.471/0, 0.835/0.749/2,
+  0.877/0.923/1, 0.097/0.941/1, 0.100/0.860/0, 0.531/0.691/1, 0.641/0.899/1,
+  0.154/0.724/3, 0.375/0.348/0, 0.381/0.881/2, 0.387/0.741/3}
+
+\newcommand{\mcs}{3.6}   % side of the square
+
+% \mcpi -- the square with its inscribed circle, the samples coloured by the
+% rank that drew them, and the legend
+\newcommand{\mcpi}{%
+  \draw[draw=muted,line width=1.4pt] (0,0) rectangle (\mcs,\mcs);
+  \draw[draw=blu,line width=1.4pt] ({\mcs/2},{\mcs/2}) circle ({\mcs/2});
+  \foreach \u/\v/\k in \mcsamples{%
+    \fill[rk\k] ({\u*\mcs},{\v*\mcs}) circle (0.075);}
+  \foreach \k/\y in {0/2.9, 1/2.15, 2/1.4, 3/0.65}{%
+    \fill[rk\k] (4.35,\y) circle (0.075);
+    \node[lbl,anchor=west] at (4.55,\y) {Rank \k};}}
+
+% \mcframe -- the common frame of s03_montecarlo and s04_montecarlo
+\newcommand{\mcframe}{\figframe{-0.15}{-0.15}{5.85}{4.75}}
+
+% \tenframe -- the common frame of the two 10x10 decompositions of slide 16,
+% which sit side by side and so should come out the same size
+\newcommand{\tenframe}{\figframe{-1.8}{-5.55}{7.7}{0.55}}

@@ -1,0 +1,62 @@
+% Multi-objective optimisation: every configuration is a point in objective
+% space (both objectives minimised). The non-dominated ones form the Pareto
+% set; the region they dominate up to the theoretical worst point is the
+% hypervolume. Positions follow the original slide (1 cm = 48 px there).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    cfgmark/.style={line width=2.6pt,line cap=round},
+    % shown in two thirds of a slide, so the text is set larger than usual
+    lbl/.style={text=fg,font=\sffamily\large}]
+  % \cfg{(x,y)}{colour}: one configuration, drawn as a bold cross
+  \newcommand{\cfg}[2]{%
+    \draw[cfgmark,#2,shift={#1}] (-0.16,-0.16) -- (0.16,0.16)
+                                 (-0.16,0.16) -- (0.16,-0.16);}
+
+  % Pareto set P1..P5 (sorted by objective 1) and the theoretical worst W
+  \coordinate (P1) at (1.14,4.39);
+  \coordinate (P2) at (1.65,2.58);
+  \coordinate (P3) at (3.36,1.79);
+  \coordinate (P4) at (4.76,1.56);
+  \coordinate (P5) at (7.13,0.93);
+  \coordinate (W)  at (8.07,5.08);
+
+  % hypervolume: everything the Pareto set dominates, up to W
+  \path[fill=blu,fill opacity=0.13]
+    (P1 |- W) -- (P1) -| (P2) -| (P3) -| (P4) -| (P5) -| (W) -- cycle;
+  \draw[muted,line width=1.2pt,dotted]
+    (P1 |- W) -- (P1) -| (P2) -| (P3) -| (P4) -| (P5) -| (W) -- cycle;
+
+  % dominated configurations
+  \foreach \p in {(3.19,2.82),(3.39,3.83),(2.09,3.92),(4.76,4.85),(3.15,5.08),
+                  (5.87,2.38),(5.00,3.29),(6.94,4.19),(8.07,2.74),(7.13,2.74),
+                  (6.10,3.53),(5.63,4.66)}
+    {\cfg{\p}{blu}}
+  \foreach \p in {P1,P2,P3,P4,P5} {\cfg{(\p)}{uibkorange}}
+  \cfg{(W)}{fg}
+
+  % axes
+  \draw[->,fg,line width=1.1pt] (-0.95,0) -- (10.0,0);
+  \draw[->,fg,line width=1.1pt] (0,-0.65) -- (0,6.6);
+  \node[lbl,anchor=north east] at (-0.1,-0.05) {0};
+  \node[lbl,anchor=north east] at (10.0,-0.15) {objective 1 (e.g.\ time)};
+  \node[lbl,anchor=south] at (0.1,6.65) {objective 2 (e.g.\ energy)};
+
+  % Pareto set label
+  \node[lbl] (ps) at (1.70,0.88) {Pareto set};
+  \foreach \p/\a in {P1/north west,P2/north,P3/north east,P4/east,P5/east}
+    {\draw[->,fg,line width=0.9pt,shorten >=6pt] (ps.\a) -- (\p);}
+
+  % hypervolume label
+  \node[lbl] (hv) at (8.16,7.05) {hypervolume};
+  \draw[fg,line width=0.9pt] (7.53,6.75) -- (7.09,5.14);
+
+  % legend
+  \begin{scope}[shift={(9.2,0)}]
+    \cfg{(0,3.95)}{blu}        \node[lbl,anchor=west] at (0.3,3.95) {configuration};
+    \cfg{(0,3.05)}{uibkorange} \node[lbl,anchor=west] at (0.3,3.05) {non-dominated};
+    \cfg{(0,2.15)}{fg}         \node[lbl,anchor=west] at (0.3,2.15) {theoretical worst};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

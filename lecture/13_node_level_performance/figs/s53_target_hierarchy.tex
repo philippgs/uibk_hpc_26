@@ -1,0 +1,37 @@
+% Slide 53: the thread hierarchy of an OpenMP target region. target starts a
+% single thread, teams a league of initial threads, parallel a team of threads
+% under each of them, and simd the vector lanes below each thread.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\tikzset{
+  bar/.style ={draw=none,fill=blu},
+  clause/.style={->,draw=accent,line width=3pt,>={Stealth[round,length=8pt,width=10pt]}},
+}
+\newcommand{\thread}[2]{\fill[bar] ({#1-4},#2) rectangle ++(8,35);}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-766,-180)}]
+  % target: one thread
+  \thread{938}{180}
+  % teams: a league of four initial threads
+  \foreach \x in {798,891,985,1077} \thread{\x}{287}
+  \draw[decorate,decoration={brace,amplitude=10pt,mirror},draw=blu,line width=1.2pt]
+    (780,333) -- (1098,333);
+  \node[nl] at (938,373) {league};
+  % parallel: a team of threads under each of them
+  \foreach \g in {770,863,956,1049}
+    \foreach \i in {0,...,4} \thread{\g+\i*15}{402};
+  \draw[decorate,decoration={brace,amplitude=8pt,mirror},draw=blu,line width=1.2pt]
+    (1036,450) -- (1120,450);
+  \node[nl] at (1078,486) {team};
+  % simd: the vector lanes of one thread
+  \draw[draw=blu,line width=1.0pt,dash pattern=on 1.5pt off 1.5pt]
+    (952,437) -- (824,552)  (1020,437) -- (1004,552);
+  \foreach \i in {0,...,3}
+    \lanecell{lane\i}{824+\i*45}{552}{45}{40}{x[\i]}
+  % each clause adds a level
+  \draw[clause] (1135,192) to[out=0,in=0,looseness=1.6] (1135,290);
+  \draw[clause] (1135,315) to[out=0,in=0,looseness=1.6] (1135,405);
+  \draw[clause] (1135,430) to[out=0,in=0,looseness=1.6] (1135,548);
+\end{tikzpicture}
+\end{document}

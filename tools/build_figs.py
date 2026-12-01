@@ -131,7 +131,10 @@ def out_dirs(figs_dir):
 def build_tikz(figs_dir, tex, force):
     name = os.path.splitext(os.path.basename(tex))[0]
     tmp = os.path.join(figs_dir, ".build")
-    deps = [tex, PREAMBLE] + includes(figs_dir)
+    # the shared figure files (preamble, numa.tex, sycl.tex, ...) count too:
+    # editing one of them has to rebuild the figures that use it
+    deps = [tex] + includes(figs_dir) + [
+        os.path.join(SHARED_FIGS, f) for f in os.listdir(SHARED_FIGS) if f.endswith(".tex")]
     todo = [(theme, d, os.path.join(d, name + ".svg"))
             for theme, d in out_dirs(figs_dir)]
     todo = [t for t in todo if force or any(newer(d, t[2]) for d in deps)]
@@ -187,6 +190,20 @@ def main():
                               else "cropped to content")))
             shutil.rmtree(os.path.join(figs_dir, ".build"), ignore_errors=True)
         return
+
+    # As Quarto's pre-render hook, build only the decks actually being
+    # rendered: `quarto render lecture/08_parallel_io` should neither wait for
+    # nor rewrite every other deck's figures. Quarto lists the input files in
+    # this variable (all of them for a full project render).
+    rendering = os.environ.get("QUARTO_PROJECT_INPUT_FILES")
+    if rendering and not args:
+        files = [os.path.normpath(os.path.join(ROOT, f))
+                 for f in rendering.splitlines() if f.strip()]
+        args = [deck for deck in decks()
+                if any(f.startswith(os.path.normpath(os.path.join(ROOT, deck)) + os.sep)
+                       for f in files)]
+        if not args:
+            return
 
     built = skipped = 0
     failed = []

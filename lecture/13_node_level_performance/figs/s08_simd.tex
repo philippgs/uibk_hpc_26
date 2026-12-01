@@ -1,0 +1,33 @@
+% Scalar vs. vector addition: one instruction adds one pair of numbers, or --
+% with a 4-wide vector unit -- four pairs at once. The lane colours are those
+% of the original (and of the cache line on slide 23).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-661,-186)}]
+  \node[nl] at (727.6,198) {scalar};
+  \node[nl] at (1027.0,198) {vector};
+
+  % scalar: x + y = x+y
+  \lanecell{lane0}{680.4}{295.0}{94.5}{35.9}{x}
+  \lanecell{lane0}{680.4}{391.3}{94.5}{35.9}{y}
+  \lanecell{lane0}{680.4}{487.7}{94.5}{35.9}{x+y}
+  \node[nl] at (727.6,361) {+};
+  \node[nl] at (727.6,457) {=};
+
+  % vector: four lanes side by side
+  \foreach \i in {0,...,3}{%
+    \pgfmathsetmacro{\x}{838.0+\i*94.5}
+    \lanecell{lane\i}{\x}{295.0}{94.5}{35.9}{x[\i]}
+    \lanecell{lane\i}{\x}{391.3}{94.5}{35.9}{y[\i]}
+    \lanecell{lane\i}{\x}{487.7}{94.5}{35.9}{x[\i]+y[\i]}
+    \node[nl] at (\x+47.25,361) {+};
+    \node[nl] at (\x+47.25,457) {=};}
+
+  \hbracedown{682}{773}{536}{blu}
+  \hbracedown{840}{1214}{536}{blu}
+  \node[nl] at (727.6,586) {single instruction};
+  \node[nl] at (1027.0,586) {single instruction};
+\end{tikzpicture}
+\end{document}

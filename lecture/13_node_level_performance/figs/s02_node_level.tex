@@ -1,0 +1,14 @@
+% Slide 2: the intra-node topics listed next to it are what this lecture calls
+% "node-level" performance. Only the brace and its label; the list itself is
+% Markdown on the slide, so the brace spans its five items (5 x 51 px) and
+% the figure is shown at 1 unit = 1 px.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-735,-390)}]
+  \draw[decorate,decoration={brace,amplitude=12pt},draw=blu,line width=1.2pt]
+    (740,396) -- (740,651);
+  \node[nl,anchor=west] at (790,523.5) {``node-level'' performance};
+\end{tikzpicture}
+\end{document}

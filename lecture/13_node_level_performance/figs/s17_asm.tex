@@ -1,0 +1,64 @@
+% Slide 17: how to read the mnemonic of a vector instruction, taking it apart
+% piece by piece. Each piece is its own node, so the marks above / below it
+% and the leader lines to its explanation follow the actual glyphs.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\tikzset{
+  asm/.style ={inner sep=0pt,anchor=base west,font=\ttfamily\huge,text=onfill,
+               text height=15.5pt,text depth=4.5pt},
+  asmmark/.style={draw=accent,line width=1.6pt},
+  lead/.style={draw=accent,line width=1.1pt},
+}
+% \markover{node} / \markunder{node}: a bar over / under a piece, and a
+% coordinate <node>-o / <node>-u in its middle for the leader line
+\newcommand{\markover}[1]{%
+  \draw[asmmark] ($(#1.north west)+(2,-5)$) -- ($(#1.north east)+(-2,-5)$);
+  \coordinate (#1-o) at ($(#1.north)+(0,-5)$);}
+\newcommand{\markunder}[1]{%
+  \draw[asmmark] ($(#1.south west)+(2,5)$) -- ($(#1.south east)+(-2,5)$);
+  \coordinate (#1-u) at ($(#1.south)+(0,5)$);}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-117,-189)}]
+  % the two instructions, on navy like the code blocks of the deck
+  \draw[draw=blu,line width=0.6pt,fill=uibknavy] (478.6,287.9) rectangle ++(322.8,61.4);
+  \draw[draw=blu,line width=0.6pt,fill=uibknavy] (478.6,509.1) rectangle ++(322.8,61.4);
+  \node[asm] (a1) at (539.4,330.0) {v};
+  \node[asm] (a2) at (a1.base east) {fmadd};
+  \node[asm] (a3) at (a2.base east) {132};
+  \node[asm] (a4) at (a3.base east) {p};
+  \node[asm] (a5) at (a4.base east) {s};
+  \node[asm] (b1) at (576.0,551.2) {v};
+  \node[asm] (b2) at (b1.base east) {mov};
+  \node[asm] (b3) at (b2.base east) {a};
+  \node[asm] (b4) at (b3.base east) {p};
+  \node[asm] (b5) at (b4.base east) {s};
+  \markunder{a1} \markover{a2} \markover{a3} \markunder{a4} \markunder{a5}
+  \markover{b1} \markunder{b2} \markunder{b3} \markover{b4} \markover{b5}
+
+  % the explanations
+  \node[nl,anchor=west,align=left] (arith) at (117,233)
+    {arithmetic operation:\\fused multiply-add};
+  \node[nl,anchor=west,align=left] (reg) at (698,213)
+    {register order: multiply e.g. xmm1 and xmm3,\\add xmm2 to result, put final result in xmm1};
+  \node[nl,anchor=west] (avx) at (161,454) {AVX vector instruction};
+  \node[nl,anchor=west,align=left,font=\sffamily\bfseries] (packed) at (538,428)
+    {packed variant: works\\on multiple data};
+  \node[nl,anchor=west,align=left] (dtype) at (866,439)
+    {data type: single-\\precision floating point};
+  \node[nl,anchor=west] (mov) at (226,631) {move operation: load or store};
+  \node[nl,anchor=west] (algn) at (760,611) {data is aligned};
+
+  % ... and what they refer to
+  \draw[lead] (259,267) -- (a2-o);
+  \draw[lead] (760,247) -- (a3-o);
+  \draw[lead] (276,434) -- (a1-u);
+  \draw[lead] (276,474) -- (b1-o);
+  \draw[lead] (657,394) -- (a4-u);
+  \draw[lead] (676,462) -- (b4-o);
+  \draw[lead] (858,439) -- (a5-u);
+  \draw[lead] (858,439) -- (b5-o);
+  \draw[lead] (384,612) -- (b2-u);
+  \draw[lead] (760,611) -- (b3-u);
+\end{tikzpicture}
+\end{document}

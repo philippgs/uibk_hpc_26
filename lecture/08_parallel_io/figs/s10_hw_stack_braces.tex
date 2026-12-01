@@ -1,0 +1,19 @@
+% The general hardware stack again: every layer between the application and
+% the disks adds latency, while more disks (and more of everything above
+% them) add bandwidth.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\input{_hwstack.tex}
+\begin{document}
+\begin{tikzpicture}[x=0.017cm,y=-0.017cm]
+  \hwstackpic
+  \draw[decorate,decoration={brace,amplitude=9pt},draw=fg,line width=0.9pt]
+    (880,295) -- (880,513);
+  \node[iolbl,font=\sffamily,anchor=west] at (918,404) {Increases latency};
+  \draw[decorate,decoration={brace,amplitude=9pt,mirror},draw=fg,line width=0.9pt]
+    (85,580) -- (632,580);
+  \node[iolbl,font=\sffamily,anchor=north] at (358.5,622) {Increases bandwidth};
+  \hwframe
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,53 @@
+% A particle simulation: the particles cluster in the middle of the domain,
+% so four sub-regions of the same size hold very different numbers of them.
+% The cloud is drawn schematically -- a normal distribution from a fixed
+% seed, so every build draws the same picture -- in the oblique view of the
+% particle-in-cell plots on slides 25-28.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+  % oblique projection: x to the right, y into the page, z up
+  \newcommand{\pp}[3]{({4.0*(#1)+2.3*(#2)},{-1.15*(#1)+1.9*(#2)+3.9*(#3)})}
+
+  % \wirecube{x}{y}{z}{size}{style} -- the twelve edges of a box
+  \newcommand{\wirecube}[5]{%
+    \foreach \a/\b/\c/\d/\e/\f in {0/0/0/1/0/0, 0/1/0/1/1/0, 0/0/1/1/0/1, 0/1/1/1/1/1,
+                                   0/0/0/0/1/0, 1/0/0/1/1/0, 0/0/1/0/1/1, 1/0/1/1/1/1,
+                                   0/0/0/0/0/1, 1/0/0/1/0/1, 0/1/0/0/1/1, 1/1/0/1/1/1}{%
+      \draw[#5] \pp{#1+\a*#4}{#2+\b*#4}{#3+\c*#4} -- \pp{#1+\d*#4}{#2+\e*#4}{#3+\f*#4};}}
+
+  % the domain
+  \wirecube{0}{0}{0}{1}{draw=fg,line width=0.6pt}
+
+  % the particles: x, y, z normally distributed around the centre
+  \pgfmathsetseed{4711}
+  \foreach \n in {1,...,1600}{%
+    \pgfmathsetmacro{\ra}{sqrt(-2*ln(0.0005+0.999*rnd))}
+    \pgfmathsetmacro{\pa}{360*rnd}
+    \pgfmathsetmacro{\rb}{sqrt(-2*ln(0.0005+0.999*rnd))}
+    \pgfmathsetmacro{\pb}{360*rnd}
+    \pgfmathsetmacro{\px}{0.52+0.16*\ra*cos(\pa)}
+    \pgfmathsetmacro{\py}{0.50+0.16*\ra*sin(\pa)}
+    \pgfmathsetmacro{\pz}{0.53+0.16*\rb*cos(\pb)}
+    \pgfmathtruncatemacro{\inside}{\px>0 && \px<1 && \py>0 && \py<1 && \pz>0 && \pz<1}
+    \ifnum\inside=1 \fill[uibkorange] \pp{\px}{\py}{\pz} circle (0.035);\fi}
+
+  % four sub-regions of the same size
+  \def\s{0.17}
+  \wirecube{0}{0}{0.78}{\s}{draw=rk0,line width=1.2pt}
+  \wirecube{0.19}{0}{0.6}{\s}{draw=rk2,line width=1.2pt}
+  \wirecube{0.36}{0.3}{0.4}{\s}{draw=rk1,line width=1.2pt}
+  \wirecube{0.62}{0}{0.02}{\s}{draw=rk3,line width=1.2pt}
+
+  \node[text=fg,align=center] (cap) at (-1.2,-1.7)
+    {same-sized sub-regions of domain\\but different amount of work};
+  \draw[flow,line width=1.4pt] ([xshift=-14mm]cap.north east) -- \pp{0.05}{0}{0.76};
+  \draw[flow,line width=1.4pt] ([xshift=-9mm]cap.north east) -- \pp{0.24}{0}{0.58};
+  \draw[flow,line width=1.4pt] ([xshift=-4mm]cap.north east) -- \pp{0.41}{0.3}{0.38};
+  \draw[flow,line width=1.4pt] (cap.east) -- \pp{0.6}{0}{0.07};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,24 @@
+% The file access patterns of slides 18-20: six ranks on the left, the file(s)
+% they write on the right, one cylinder segment per rank's share of the data.
+% The three slides differ only in how the segments are grouped into files and
+% which ranks talk to the file system, so the geometry lives here and every
+% variant ends with \accessframe to line up exactly.
+
+\newcommand{\accsh}{0.97}    % height of one segment
+\newcommand{\accx}{-2.75}    % centre of the rank column
+% centre (y) of rank / segment k, counted from the top
+\newcommand{\accy}[1]{((5-#1)*(\accsh+\cylgap)+\accsh/2)}
+
+% \accessranks -- the six ranks, as nodes rank0..rank5
+\newcommand{\accessranks}{%
+  \foreach \k in {0,...,5}{%
+    \node[rankbox] (rank\k) at (\accx,{\accy{\k}}) {Rank\k};}}
+
+% \accesswire{k} -- rank k writes to the segment next to it
+\newcommand{\accesswire}[1]{%
+  \draw[iowire,line width=1.0pt] (rank#1.east) -- (-0.585,{\accy{#1}});}
+
+% \accessfiles{list of i/label} -- the segments, top to bottom (see \iostack)
+\newcommand{\accessfiles}[1]{\iostack{0}{0}{1.17}{\accsh}{#1}}
+
+\newcommand{\accessframe}{\figframe{-3.70}{-0.25}{0.70}{6.25}}

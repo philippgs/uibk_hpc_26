@@ -1,0 +1,28 @@
+% Non-rectangular domains: a binary tree decomposed into four sub-trees, one
+% per rank; the leaves carry the rank colours.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    tnode/.style={circle,minimum size=6.5mm,inner sep=0pt},
+    inner/.style={tnode,fill=uibknavy,draw=blu,line width=0.8pt},
+    edge/.style={draw=blu,line width=1.4pt}]
+  \def\w{1.2}   % leaf spacing
+  % leaves, two per rank
+  \foreach \l in {0,...,7}{%
+    \pgfmathtruncatemacro{\k}{floor(\l/2)}
+    \node[tnode,fill=rk\k] (l\l) at ({\l*\w},0) {};}
+  % inner nodes, level by level, each centred over its two children
+  \foreach \n in {0,...,3}{%
+    \pgfmathtruncatemacro{\a}{2*\n}\pgfmathtruncatemacro{\b}{2*\n+1}
+    \node[inner] (m\n) at ($(l\a)!0.5!(l\b)+(0,1.4)$) {};
+    \draw[edge] (m\n) -- (l\a); \draw[edge] (m\n) -- (l\b);}
+  \foreach \n in {0,1}{%
+    \pgfmathtruncatemacro{\a}{2*\n}\pgfmathtruncatemacro{\b}{2*\n+1}
+    \node[inner] (h\n) at ($(m\a)!0.5!(m\b)+(0,1.1)$) {};
+    \draw[edge] (h\n) -- (m\a); \draw[edge] (h\n) -- (m\b);}
+  \node[inner] (root) at ($(h0)!0.5!(h1)+(0,0.6)$) {};
+  \draw[edge] (root) -- (h0); \draw[edge] (root) -- (h1);
+\end{tikzpicture}
+\end{document}

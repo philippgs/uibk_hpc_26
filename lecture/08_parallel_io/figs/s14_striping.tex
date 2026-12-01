@@ -1,0 +1,29 @@
+% Lustre striping: the file the application sees is split into stripes by the
+% file system, and the stripes are stored on different OSTs.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    capt/.style={text=fg,font=\sffamily\small,align=center,anchor=north},
+    fan/.style={draw=blu,line width=1.0pt}]
+  \def\sh{0.95}                        % height of one stripe
+  \pgfmathsetmacro{\sb}{1.95-(6*\sh+5*\cylgap)/2}   % bottom of the stack
+
+  % the file as the application sees it
+  \iocyl{0}{0}{1.2}{3.9}{disklight}
+
+  % the same file, split into six stripes on six OSTs
+  \iostack{4.95}{\sb}{1.2}{\sh}{0/,1/,2/,3/,4/,5/}
+  \foreach \i in {0,...,5}{%
+    \pgfmathsetmacro{\yc}{\sb+(5-\i)*(\sh+\cylgap)+\sh/2}
+    \draw[fan] (0.85,{1.95+(2.5-\i)*0.40}) -- (4.25,\yc);
+    \draw[fan] (5.65,\yc) -- (7.43,\yc);
+    \draw[iodisk] (7.43,{\yc-0.37}) rectangle (8.55,{\yc+0.37});
+  }
+
+  \node[capt] at (0,-0.35) {Single file as seen by\\the user application};
+  \node[capt] at (4.95,{\sb-0.30}) {Same file, split into\\individual stripes\dots};
+  \node[capt] at (7.99,{\sb-0.30}) {\dots stored on\\different OSTs};
+\end{tikzpicture}
+\end{document}

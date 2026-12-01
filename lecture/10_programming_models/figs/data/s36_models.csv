@@ -1,0 +1,14 @@
+model,implementation_type,communication_model,distributed_memory,heterogeneity,graph_structure,task_partitioning,result_handling,task_cancellation,worker_management,resilience_management,work_mapping,synchronization,technological_readiness
+C++ STL,Library,smem,×,×,dag,×,i/e,×,i,×,i/e,e,9
+TBB,Library,smem,×,×,tree,×,i,✓,i,×,i,i,8
+HPX,Library,gas,i,e,dag,✓,e,✓,i/e,×,i/e,e,6
+Legion,Library,gas,i,e,tree,✓,e,×,i,×,i/e,e,4
+PaRSEC,Library,msg,e,e,dag,×,e,✓,i,✓,i/e,i,4
+OpenMP,Extension,smem,×,i,dag,×,i,✓,e,×,i,i/e,9
+Charm++,Extension,gas,i,e,dag,✓,i/e,×,i,✓,i/e,e,6
+OmpSs,Extension,smem,×,i,dag,×,i,×,i,✓,i,i/e,5
+AllScale,Extension,gas,i,i,dag,✓,i/e,×,i,✓,i,i/e,3
+StarPU,Extension,msg,e,e,dag,✓,i,×,i,×,i/e,e,5
+Cilk Plus,Lang.,smem,×,×,tree,×,i,×,i,×,i,e,8
+Chapel,Lang.,gas,i,i,dag,✓,i,×,i,×,i/e,e,5
+X10,Lang.,gas,i,i,dag,✓,i,×,i,✓,i/e,e,5

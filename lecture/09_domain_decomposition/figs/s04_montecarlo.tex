@@ -1,0 +1,15 @@
+% The samples of slide 3 again: every sample costs the same, so the work of a
+% rank depends only on how many samples it draws.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \mcpi
+  \node[lbl,anchor=south] (w) at (2.9,4.1) {(roughly) same amount of work};
+  % a sample of rank 3 and one of rank 0
+  \draw[flow,line width=1.4pt] ([xshift=-6mm]w.south) -- (0.62,2.68);
+  \draw[flow,line width=1.4pt] ([xshift=12mm]w.south) -- (3.34,3.14);
+  \mcframe
+\end{tikzpicture}
+\end{document}

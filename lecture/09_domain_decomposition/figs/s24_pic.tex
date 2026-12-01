@@ -1,0 +1,21 @@
+% Particle-in-cell: charged particles (orange) move through the cells of a
+% grid that holds the electromagnetic field; the arrows are their velocities.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1.3cm,y=1.3cm]
+  % the field grid
+  \foreach \i in {0,...,4}{%
+    \draw[draw=blu,line width=1.6pt] (\i,0) -- (\i,-4);
+    \draw[draw=blu,line width=1.6pt] (0,-\i) -- (4,-\i);}
+  % particles: position / where the velocity arrow points to
+  \foreach \px/\py/\ex/\ey in {
+      1.46/-1.38/1.67/-1.66, 3.21/-0.82/3.56/-0.50, 0.57/-2.59/0.75/-2.23,
+      2.82/-2.62/2.75/-2.36, 0.70/-0.75/0.49/-1.37, 2.15/-3.62/1.83/-3.78,
+      3.19/-3.49/3.20/-3.07, 2.47/-1.66/2.31/-1.86, 2.18/-2.80/2.26/-2.54,
+      3.61/-1.72/3.45/-1.44, 1.23/-3.60/1.01/-3.38, 2.42/-0.61/2.69/-0.70,
+      1.60/-2.41/1.43/-2.21, 0.80/-0.44/1.17/-0.50}{%
+    \draw[->,draw=blu,line width=1.0pt,shorten <=2.2mm] (\px,\py) -- (\ex,\ey);
+    \fill[uibkorange] (\px,\py) circle (0.105);}
+\end{tikzpicture}
+\end{document}

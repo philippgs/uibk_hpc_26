@@ -1,0 +1,30 @@
+% First touch on a two-socket node. Left: thread 0 initialises everything, so
+% all data lands in RAM 0 and thread 1 has to fetch its half across the
+% CPU-to-CPU link (highlighted). Right: each thread initialises its own half,
+% which therefore lands in the RAM next to it.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\tikzset{hot/.style={<->,draw=uibkorange,line width=2.0pt}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % sequential initialisation (the RAM is rotated clockwise, so its
+  % west side is the top on the slide)
+  \begin{scope}
+    \twosocketnode{Node 0}
+    \draw[chunk] (r0.south west) rectangle ($(r0.north west)+(0,-0.45)$);
+    \draw[hot] (c0) -- (r0);
+    \draw[hot] (c0) -- (c1);
+    \draw[link] (c1) -- (r1);
+  \end{scope}
+  % parallel initialisation
+  \begin{scope}[xshift=5.0cm]
+    \twosocketnode{Node 1}
+    \draw[chunk] (r0.south west) rectangle ($(r0.west)+(0,-0.45)$);
+    \draw[chunk] (r1.south west) rectangle ($(r1.west)+(0,-0.45)$);
+    \draw[link] (c0) -- (r0);
+    \draw[link] (c0) -- (c1);
+    \draw[link] (c1) -- (r1);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,30 @@
+% The general hardware stack of slides 9 and 10: compute nodes on top, I/O
+% forwarding nodes, the network, storage nodes and their disk arrays. Both
+% slides show the same picture and differ only in what stands to its right
+% (a description per layer, or two braces), so it is written once here, and
+% both figures end with \hwframe so that they line up exactly.
+%
+% Coordinates are those of the original slide in pixels (y downwards),
+% scaled by the picture's x/y units.
+
+\newcommand{\hwstackpic}{%
+  % wires first, the boxes are drawn over them
+  \foreach \x in {119,215,311,407,503,599}{\draw[iowire] (\x,283) -- (\x,383);}
+  \foreach \x in {215,311,407,503}{\draw[iowire] (\x,411) -- (\x,533);}
+  \draw[iocompute] (85,202) rectangle (632,283);
+  \foreach \x in {119,215,311,407,503,599}{%
+    \draw[ioforward] ({\x-33},311) rectangle ({\x+33},355);}
+  \draw[ionet] (85,383) rectangle (632,411);
+  \foreach \x in {215,311,407,503}{%
+    \draw[iostore] ({\x-33},450) rectangle ({\x+33},494);
+    \draw[iodisk]  ({\x-33},533) rectangle ({\x+33},577);}
+  % one label per layer
+  \node[iolbl,font=\sffamily] at (743,243) {Compute nodes};
+  \node[iolbl,font=\sffamily] at (743,333) {I/O forwarding layer};
+  \node[iolbl,font=\sffamily] at (743,397) {Network};
+  \node[iolbl,font=\sffamily] at (743,471) {Storage nodes};
+  \node[iolbl,font=\sffamily] at (743,554) {Disk arrays};
+}
+
+% the union of both figures' extents (build_figs.py --measure), in pixels
+\newcommand{\hwframe}{\figframe{82}{199}{1262}{653}}

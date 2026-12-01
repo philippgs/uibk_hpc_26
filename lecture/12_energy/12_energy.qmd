@@ -1,0 +1,615 @@
+---
+title: "Energy in HPC"
+subtitle: "703308 VO High-Performance Computing"
+author: "Philipp Gschwandtner"
+institute: "University of Innsbruck"
+format:
+  revealjs:
+    footer: "703308 VO High-Performance Computing — Energy in HPC"
+---
+
+## Overview
+
+- motivation / indications
+  - supercomputers
+  - Green500 & accelerators
+- basics
+  - power & energy
+  - instrumentation, measurement and modeling
+  - control mechanisms
+- consequences & applications
+  - multi-objective optimization, workload co-scheduling, MPI slack optimization, etc.
+
+## Why is energy consumption relevant in HPC?
+
+:::: {.columns}
+::: {.column width="50%"}
+- Current No. 1 in Top500: El Capitan
+  - 30 MW of power
+  - But how much is that?
+- 78% Aurora supercomputer (No. 3 world-wide)
+- 41% of Innsbruck
+- 9x University of Innsbruck
+- 4,5x University of Vienna
+:::
+::: {.column width="50%"}
+![](figs/out/s03_power.svg){width="100%"}
+:::
+::::
+
+## Power consumption projected to 1 exaflop {.center-figs}
+
+![](img/s04_exaflop_projection.png){.fig-card fig-align="center" height="420"}
+
+::: {.aside}
+<https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/>
+:::
+
+## TOP500 & Green500 {.center-figs}
+
+::: {.fig-row}
+![](img/s05_top500.png){.fig-card height="430"}
+![](img/s05_green500.png){.fig-card height="430"}
+:::
+
+## Why are we using accelerators?
+
+:::: {.columns}
+::: {.column width="46%"}
+- All top 10 systems above 10 GFLOPS/Watt use accelerators
+  - Nov '21 data
+- Exceptions:
+  - Fugaku: ARM-based, no accelerators
+  - Tianhe-2A: Matrix 2000 accelerators (128 core RISC CPUs)
+:::
+::: {.column width="54%"}
+![](figs/out/s06_efficiency.svg){width="100%"}
+:::
+::::
+
+## Power Efficiency of all Top 500 Systems {.center-figs}
+
+![](figs/out/s07_accelerators.svg){fig-align="center" width="100%"}
+
+## Market share
+
+:::: {.columns}
+::: {.column width="48%"}
+- Accelerator market share in HPC has been steadily increasing and will likely continue to do so
+  - 10 out of top 10 on Green500 list (Nov. 2024)
+- Application developers **need** to use accelerators to get high performance on modern systems
+:::
+::: {.column width="52%"}
+![](figs/out/s08_accelerated.svg){width="100%"}
+:::
+::::
+
+## Market share cont'd
+
+:::: {.columns}
+::: {.column width="48%"}
+::: {style="font-size: 0.8em;"}
+- In the past: No market competition
+  - Nvidia was predominant
+  - originally also Cell processor (Playstation 3!) and Intel Xeon Phi
+  - disappeared since \~2015
+  - right now (2026): AMD comeback, new Intel attempts
+- Nvidia encourages using CUDA
+  - vendor lock-in
+- There are alternatives!
+  - SYCL, ROCm/HIP, OpenMP, etc.
+:::
+:::
+::: {.column width="52%"}
+![](figs/out/s09_accelerated.svg){width="100%"}
+:::
+::::
+
+# Basics
+
+## Disclaimer
+
+- Yes, according to thermodynamics, there is no energy "consumption"
+  - We are just efficiently converting electricity to heat
+  - Computational result is a side-product
+- We're still going to call it "power consumption" and "energy consumption" for practical purpose
+
+## Power vs. energy
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- Power is instantaneous, i.e. measured at a specific point in time
+  - E.g. 10 W (watts)
+  - does not have a time component
+- energy is power over time ($E = \int P$)
+  - E.g. 10 Wh (watt-hours) or 36 kJ – kiloJoules
+  - Could be measured using analogue means
+  - Often just power sampling ($E \cong P_{avg} \times T$)
+    - Often requires very high temporal resolution for reasonable accuracy
+:::
+:::
+::: {.column width="50%"}
+![](figs/out/s12_power_energy.svg){width="100%"}
+:::
+::::
+
+## Power consumption of integrated circuits
+
+- $P_{total} = P_{\textit{short-circuit}} + P_{static} + P_{dynamic}$
+  - $P_{\textit{short-circuit}}$: Power due to short-circuit current during transistor switching
+  - $P_{static}$: Power due to leakage current, increases with decreasing feature size
+  - $P_{dynamic} = C \times$ [$\boldsymbol{F \times V^2 \times \alpha}$]{style="color: #f39200;"} $\approx$ [$\boldsymbol{F^3}$]{style="color: #f39200;"}\
+    ($C$… capacitance, $F$… frequency, $V$… voltage, $\alpha$… switching factor)
+  - Frequency and voltage are tightly connected
+    - Hence: Sometimes referred to as "cube rule"
+
+## Power consumption of supercomputers
+
+::: {style="font-size: 0.85em;"}
+- Cores are not everything
+  - Off-core entities: shared caches, memory controllers, system agents, etc.
+  - Off-chip entities: RAM, mainboard, NIC, etc.
+- Computing nodes are not everything
+  - Network, storage, management, etc.
+  - Cooling system
+  - Lights, office equipment, etc.
+- Efficiency measured via e.g. PUE – [P]{.underline}ower [U]{.underline}sage [E]{.underline}ffectiveness
+  - Ratio of power required by supercomputer vs. power for its entire facility
+  - E.g. SuperMUC-NG @ LRZ: PUE of 1.08
+  - 10-20 years ago: PUEs as high as 2-3
+    - Mostly caused by cooling overhead
+:::
+
+## Supermuc-NG (Lenovo SD650 nodes, direct water cooling) {.center-figs}
+
+::: {.fig-row}
+![](img/s15_sd650_node.png){height="440"}
+![](img/s15_sd650_cold_plate.jpg){height="360"}
+:::
+
+## Cooling technologies
+
+:::: {.columns}
+::: {.column width="48%"}
+::: {style="font-size: 0.8em;"}
+- Air cooling
+  - easy to build and maintain, inefficient
+- Direct water cooling
+  - warm: "free air cooling", water is not actively chilled, inlet temperature up to 50° C, difficult to build and maintain, very efficient, only for cooler climates
+  - cold: water is actively chilled, difficult to build and maintain, semi-efficient, for warmer climates
+- Indirect cooling
+  - cool hardware with air, cool air with water
+- Immersion cooling
+  - VSC-3 ("the oil thing")
+:::
+:::
+::: {.column width="52%"}
+![](figs/out/s16_cooling.svg){width="100%"}
+
+::: {.small style="text-align: center;"}
+2020 survey among tier-0 and tier-1 HPC sites in Europe
+:::
+:::
+::::
+
+## ESIF data center, NREL (PUE of 1.06) {.center-figs}
+
+::: {.fig-row}
+![](img/s17_heat_rejection.png){.fig-card height="400"}
+![](img/s17_energy_balance.png){.fig-card height="400"}
+:::
+
+# Instrumentation, measurement & modeling
+
+## Measurement methods
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- Hardware instrumentation
+  - in-bound: data available directly at compute resource (e.g. on- or off-core register)
+  - out-of-bound: data available externally (e.g. via network interface)
+    - Provided by vendor or self-made
+    - Alternatively: wall socket measurements
+- Models and simulators
+  - Wattch, SimpleScalar, Sim-PowerCMP, CACTI, McPAT, GPUWATTCH, etc.
+- Additional considerations: scalability & deployment of instrumentation hardware
+:::
+:::
+::: {.column width="50%"}
+![](img/s19_shunt_oscilloscope.png){.fig-card fig-align="center" width="88%"}
+:::
+::::
+
+## Out-of-bound examples {.center-figs}
+
+:::: {.columns}
+::: {.column width="40%"}
+::: {style="text-align: center;"}
+![](img/s20_voltech_pm1000.png){height="120"}
+
+Voltech PM1000+
+
+![](img/s20_powermon2.png){height="150"}
+
+PowerMon2
+:::
+:::
+::: {.column width="60%"}
+::: {style="text-align: center;"}
+![](img/s20_powersensor2.png){width="100%"}
+
+PowerSensor 2
+:::
+:::
+::::
+
+## Intel RAPL – Running Average Power Limit
+
+::: {style="font-size: 0.8em;"}
+- In-bound hardware method for monitoring and controlling power and energy
+  - Available since Sandy Bridge (\~2011)
+  - Underlying model or measurement method depends on CPU microarchitecture
+- Provides low-overhead measurements via model-specific registers (MSRs)
+  - Directly provide energy consumption data in "energy units", model-dependent
+    - E.g. Sandy Bridge: 15.3 µJ; Haswell: 61 µJ
+  - Update once every 976 µs
+  - Increase monotonically (similar to TSC register)
+    - But only 32 bit! Overflows after some time, dependent on CPU stress
+- Also supports controlling the hardware by power capping
+  - E.g. "never exceed 43 watts"
+  - Much more fine-grained than any OS/software mechanism
+:::
+
+## How to read Intel RAPL data
+
+::: {style="font-size: 0.8em;"}
+- Often requires root due to security implications
+  - Reading MSRs requires raw register access to basically the entire CPU
+  - Reading fine-grained energy/power data might enable side channel attacks
+- Using the Linux kernel's perf_event interface
+  - Using `perf` and `sudo`
+    - `sudo perf stat -a -e "power/energy-cores/" <your_program_goes_here>`
+    - Alternative without root: requires a `/proc/sys/kernel/perf_event_paranoid` setting of less than 1
+- Manually reading the MSRs (e.g. <https://github.com/kentcz/rapl-tools>)
+  - `sudo modprobe msr && sudo chmod o+rw /dev/cpu/0/msr`
+  - `sudo setcap cap_sys_rawio+ep <measurement_program>`
+:::
+
+## Additional tools
+
+::: {style="font-size: 0.8em;"}
+- Linux
+  - likwid: <https://github.com/RRZE-HPC/likwid/wiki/Likwid-Powermeter>
+  - powertop: <https://github.com/fenrus75/powertop>
+  - perf: `sudo perf stat -a -e "power/energy-cores/" <your_program_goes_here>`
+  - PAPI: <https://icl.utk.edu/papi/>
+  - `nvidia-smi`
+- Windows?
+  - Hwinfo, AIDA64, HWMonitor, PowerStrip, SpeedFan, …
+  - Powercfg & windows energy estimation engine (E3), srumutil: <https://devblogs.microsoft.com/sustainable-software/measuring-your-application-power-and-carbon-impact-part-1/?WT.mc_id=green-8660-cxa>
+  - Intel Power Gadget
+  - WSL2?
+- Mac
+  - Intel Power Gadget, … ?
+:::
+
+## Other vendors
+
+- A lot of "RAPL-compatible" systems from other vendors
+  - Doesn't really mean "compatible", RAPL is used as a deonym here
+  - Just means there is a user-accessible interface for getting power or energy data
+- In-bound: AMD CPUs (RAPL/APM), Apple M (?), etc.
+- Out-of-bound: Nvidia (?), AMD GPUs (?), IBM (Amester), Sun (?), etc.
+- Third-party: PowerMon, PowerPack, PowerInsight, etc.
+  - Always out-of-bound
+
+## DVFS – [D]{.underline}ynamic [V]{.underline}oltage and [F]{.underline}requency [S]{.underline}caling
+
+::: {style="font-size: 0.8em;"}
+- Hardware can operate at multiple clock frequency points
+  - Usually requires to scale voltage along with frequency
+  - Originally one frequency for all components, these days individual frequencies for cores, last-level cache, etc.
+- Originally controlled in software by selecting next DVFS state – \~30 ms latency
+  - OS directly requests a so-called P-state by writing into a register
+  - PCU halts CPU e.g. every few milliseconds, reads the requested & current P-state, acts accordingly
+- Modern CPUs have much more autonomy in this
+  - OS requests a certain range of frequencies, minimum QoS or maximum performance
+  - CPU controls the actual setting in hardware (e.g. Intel SpeedShift, \~1 ms latency)
+  - Required by AVX, Turbo and alike to work properly
+:::
+
+## AVX Turbo Frequencies (Intel Xeon 8174) {.center-figs}
+
+![](figs/out/s26_avx_turbo.svg){fig-align="center" width="100%"}
+
+## Green500 measurement methodology
+
+::: {style="font-size: 0.75em;"}
+- 33 pages of definitions: measurement devices, topology, workload requirements, averaging, etc.
+  - <https://www.top500.org/static/media/uploads/methodology-2.0rc1.pdf>
+- Level 1 requires to measure
+  - The entire "core" phase ≥1 minute, compute-nodes + measure or estimate network interconnect
+  - Power and take the average
+  - At least `std::max({2 kW, 10% of the system, 15 nodes})`
+- Level 2
+  - Level 1 + average power of full run, intermediate measurements (at least 10 averages in core phase)
+  - Compute-node subsystem + measure or estimate all other subsystems
+  - At least `std::max({10 kW, 12% of the system, 15 nodes})`
+- Level 3
+  - Level 2 but measure energy and compute average power consumption
+  - Energy measurement resolution: 120 Hz for DC, 5 kHz for AC
+  - Entire system (all components, all nodes, no extrapolations!)
+:::
+
+## Issues
+
+:::: {.columns}
+::: {.column width="76%"}
+::: {style="font-size: 0.8em;"}
+- Spatial resolution / topology
+  - E.g. Intel RAPL offers separate readings for entire package, cores and off-core entities (e.g. RAM controller or iGPU)
+    - What about RAM? Mainboard? GPUs? Storage? Network?
+  - GPUs can draw up to 75 watts via PCIe, rest via ATX power connectors
+    - If no in-bound measurement available, you need PCIe riser cards
+- Temporal resolution and accuracy
+  - High-frequency CPU loads are hardly visible at the wall socket
+  - Resolution != accuracy
+    - E.g. RAPL can have 15.3 µJ resolution but a mJ accuracy or worse
+- External conditions
+  - Temperature
+  - Measurement perturbation (often caused by high-frequency in-bound measurements)
+:::
+:::
+::: {.column width="24%"}
+![](img/s28_pcie_riser.jpg){width="100%"}
+:::
+::::
+
+## In-bound measurement perturbation on a i7-2600k (RAPL) {.center-figs}
+
+::: {.fig-row}
+![](img/s29_rapl_smoothed.png){.fig-card height="380"}
+![](img/s29_rapl_raw.png){.fig-card height="380"}
+:::
+
+# Consequences and applications
+
+## Multi-objective optimization
+
+- We now have at least two objectives which are (partially) in conflict
+  - Faster program execution (generally requires more power and energy)
+  - Lower power or energy consumption (generally requires longer execution times)
+- Two possible optimization approaches
+  - Weight function to combine all objectives into a single one
+    - E.g. EDP – Energy Delay Product, also: ED²P, ED³P, PDP, …
+  - Alternatively use true multi-objective optimization, keeps flexibility
+    - e.g. Pareto optimality
+
+## Multi-objective optimization and Pareto optimality
+
+:::: {.columns}
+::: {.column width="36%"}
+::: {style="font-size: 0.8em;"}
+- Definition of Pareto set:
+  - For each point in the set, no other point "dominates" it (=is better in all objectives)
+  - Entails that it's impossible to improve one objective without worsening another objective
+- Superior to weighted approach
+  - Provide all configurations in the Pareto set to the user, choose dynamically according to current preferences
+:::
+:::
+::: {.column width="64%"}
+![](figs/out/s32_pareto.svg){width="100%"}
+:::
+::::
+
+## MPI slack time optimization
+
+- Recognize slack time in parallel applications
+  - Wait states
+  - Periods of extended memcopy operations or I/O
+  - Even computation if not on the critical path
+  - etc.
+- Use DVFS to reduce energy footprint with minimal impact on wall time
+  - Lots of work on that from 5-15 years ago
+
+## Slack time optimization example {.center-figs}
+
+![](figs/out/s34_slack.svg){fig-align="center" width="100%"}
+
+## Slack time optimization results
+
+:::: {.columns}
+::: {.column width="48%"}
+- Rizvandi et al. „Some Observations on Optimal Frequency Selection in DVFS–based Energy Consumption Minimization"
+  - Simulations with 3000 randomly generated task graphs
+  - Energy savings 10-20%
+:::
+::: {.column width="52%"}
+![](img/s35_rizvandi_savings.png){.fig-card fig-align="center" width="88%"}
+:::
+::::
+
+::: {.aside}
+<https://arxiv.org/ftp/arxiv/papers/1201/1201.1695.pdf>
+:::
+
+## Near-Threshold Voltage
+
+:::: {.columns}
+::: {.column width="46%"}
+- Idea: reduce voltage below safe operating levels
+  - Near-threshold voltage computing (NTV/NTC)
+  - Can still operate transistors, but at large clock frequency reductions
+    - Slowdown of 5x-10x
+    - Might produce computational errors
+:::
+::: {.column width="54%"}
+![](figs/out/s36_ntv.svg){width="100%"}
+:::
+::::
+
+## Approximate Computing
+
+:::: {.columns}
+::: {.column width="48%"}
+::: {style="font-size: 0.85em;"}
+- Idea: use NTV and mitigate slowdown with parallelism
+  - Single, reliable core at super-threshold voltage
+  - Several unreliable ones at near-threshold voltage (under the same power envelope!)
+  - Switch cores depending on state of computation
+- Investigate effects of bit flips in floating point data for converging algorithms (e.g. jacobi)
+:::
+:::
+::: {.column width="52%"}
+![](img/s37_bitflip_heatmap.png){.fig-card fig-align="center" width="88%"}
+:::
+::::
+
+## Approximate Computing cont'd
+
+:::: {.columns}
+::: {.column width="48%"}
+::: {style="font-size: 0.85em;"}
+- Idea: reduce voltage below safe operating levels
+  - Near-threshold voltage computing (NTV/NTC)
+  - Replace single, reliable core with several unreliable ones under the same power envelope
+    - Speedup through parallelism results in energy savings
+- Investigate effects of bit flips in floating point data for converging algorithms (e.g. jacobi)
+:::
+:::
+::: {.column width="52%"}
+![](img/s38_bitflip_savings.png){.fig-card fig-align="center" width="88%"}
+:::
+::::
+
+## Additional Consequences
+
+- Job Scheduling: Profile applications, compute roofline model, set optimal DVFS setting for consecutive runs
+  - E.g. EAR – Energy Aware Runtime (SLURM tool @ SuperMUC, LRZ, Germany)
+- Influences load balancing & scheduling decisions
+  - Data movement is expensive
+  - Move tasks to location of data instead of data to location of tasks
+- Stacked memory, processing-in-memory, etc.
+
+## Open issues
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- There is more than just energy and power
+  - Carbon Usage Effectiveness (CUE)
+  - Water Usage Effectiveness (WUE)
+  - Space Usage Effectiveness (SpUE)
+- There are too many metrics and many are inaccurate
+  - Power Usage Effectiveness (PUE)
+    - Partial PUE (pPUE)
+  - Energy Reuse Effectiveness (ERE)
+  - Energy Reuse Factor (ERF)
+:::
+:::
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- The metrics are often flawed
+  - e.g. PUE cannot be used to compare HPC sites in different climate zones
+- There are diverging interests
+  - Operator: minimize power/energy, maximize workload throughput
+  - User: minimize wall time
+  - Taxpayer/politicians: minimize costs
+:::
+:::
+::::
+
+## Current developments and ideas
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- High-bandwidth memory (HBM)
+  - Memory and computational units physically as close together as possible, minimize data transport distance
+  - Next steps: Near-memory computing, High-Bandwidth Flash (HBF), memory-as-compute
+- Fabrication size reduction
+  - Research in new designs and materials (away from silicon) to decrease below \~2 nm threshold
+:::
+:::
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- Special purpose hardware
+  - Accelerators (scientific computing, AI, etc.)
+  - FPGAs
+  - Custom hardware designs for domain-specific problems
+- Optical computing
+  - Use photons instead of electrons
+  - Various approaches in research, not clear yet if viable alternative
+:::
+:::
+::::
+
+## Reversible computing and Landauer principle: the future?
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {style="font-size: 0.85em;"}
+- There's a lower theoretical limit ("Landauer limit") to energy consumption of computation
+  - Irreversible computation (e.g. logical AND) erases information, hence must be accompanied by corresponding entropy increase (=heat) in a closed system
+    - because thermodynamics ¯\\\_(ツ)\_/¯
+  - Landauer limit is approx. 0.0175 eV or 2.805 \* 10^-21^ J at room temperature
+  - We're currently still several orders of magnitude away from that…
+:::
+:::
+::: {.column width="45%"}
+![](figs/out/s42_landauer.svg){width="100%"}
+:::
+::::
+
+## Reversible computing and Landauer principle: the future? cont'd
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {style="font-size: 0.85em;"}
+- Koomey's Law: The number of computations per joule doubles every 1.57 years
+  - Coupled with Landauer limit: no more energy efficiency increase after 2080…
+  - Also applies to quantum computing
+- Solution: reversible computing
+  - In theory, computing without losing information doesn't need to increase entropy, hence no heat
+:::
+:::
+::: {.column width="45%"}
+![](figs/out/s42_landauer.svg){width="100%"}
+:::
+::::
+
+## Summary
+
+- Energy is a hot topic in HPC
+- Instrumentation and measurements got a lot easier over the past decade
+  - Availability not an issue these days
+  - Accuracy and granularity however is
+- Discussed several research perspectives on the topic
+  - Multi-objective optimization, slack time optimization, approximate computing, …
+
+## Image sources {.smaller}
+
+- **Voltech PM1000:** <https://www.voltech.com/media/8d8595acca6d01f/pm1000-user-manual-v14.pdf>
+- **Shunt transistor:** <https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope>
+- **PowerMon:** <https://ieeexplore.ieee.org/abstract/document/5453824?casa_token=Ax4_mcUUF0IAAAAA:YFY5X2H6aCU2pMDs5gwvMqbvA28huJePfLkRDveibf6d1TKkKmvqXfgCVtyVz1nZCp_z8-mIT9U>
+- **PowerSensor 2:** <https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8366941&casa_token=T70QZiDS9F4AAAAA:O02oYwOTJXaLIRj8as2ZAGQSmYUDeigrjd5Mt-sAIGfegoz0NlH25rfXL1gsEM8mmM6WYtr6DdE>
+- **PCIe riser:** <https://www.igorslab.de/en/power-recording-graphics-card-power-supply-interaction-measurement/3/>
+- **Supermuc-NGn nodes:** <https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F>
+- **Intel Architecture Day Slide:** <https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf>
+- **Alder Lake Die Shots:** <https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/>
+
+## Modeling Example {visibility="hidden"}
+
+:::: {.columns}
+::: {.column width="48%"}
+- Lots of models available
+  - Some as simple as linear combination of performance counters
+    - $E_{dynamic} = \sum \alpha_i \, c_i$
+  - All the way up to Support Vector Machines (SVMs), Deep Learning, etc.
+:::
+::: {.column width="52%"}
+![](figs/out/s46_fma_energy.svg){width="100%"}
+:::
+::::

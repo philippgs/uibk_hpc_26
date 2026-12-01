@@ -1,0 +1,33 @@
+% HDF5 file operations nest like brackets: a file is opened before a
+% dataspace, a dataspace before a dataset, and data is only read or written
+% inside all three. Each dashed line spans the lifetime of one level.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=0.017cm,y=0.017cm,
+    op/.style={text=fg,font=\ttfamily,anchor=west,inner sep=0pt},
+    life/.style={draw=fg,line width=1.4pt,dash pattern=on 8pt off 5pt},
+    % lengths are n*13pt+8pt, so every line starts and ends with a full dash,
+    lvl/.style={text=fg,font=\sffamily\small,rotate=90,align=center}]
+  % coordinates are the original slide's pixels; dvisvgm's tight bounding
+  % box always includes the picture's origin, so move the content onto it
+  \begin{scope}[shift={(-195,235)}]
+    \node[op] at (195,-235) {H5Fcreate(), H5Fopen()};
+    \draw[life] (258,-266.8) -- (258,-553.2);
+    \node[lvl] at (232,-409) {File level};
+    \node[op] at (195,-588) {H5Fclose()};
+
+    \node[op] at (394,-293) {H5Screate\_simple(), H5Sopen()};
+    \draw[life] (455,-316.75) -- (455,-495.25);
+    \node[lvl] at (429,-409) {Dataspace level};
+    \node[op] at (394,-528) {H5Sclose()};
+
+    \node[op] at (594,-351) {H5Dcreate(), H5Dopen()};
+    \draw[life] (654,-374.7) -- (654,-445.3);
+    \node[lvl] at (620,-409) {Dataset\\level};
+    \node[op] at (594,-469) {H5Dclose()};
+
+    \node[op] at (793,-409) {H5Dread(), H5Dwrite()};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

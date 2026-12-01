@@ -1,0 +1,45 @@
+% Celerity range mappers: a chunk of the kernel's work item index space (left)
+% is mapped to the part of the buffer index space it needs (right). The
+% orange 2x2 chunk with neighborhood(2, 0) needs two extra rows above and
+% below; the blue single work item with neighborhood(1, 1) needs its eight
+% neighbours, clipped at the edge of the buffer. The heavier line marks the
+% boundary of the index space's last row, as in the original.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    gl/.style ={draw=fg,line width=0.6pt},
+    nbo/.style={draw=accent,line width=0.9pt,pattern=north east lines,pattern color=accent},
+    nbb/.style={draw=blu,line width=0.9pt,pattern=north east lines,pattern color=blu},
+    lb/.style ={font=\sffamily\normalsize}]
+  \def\c{0.55}
+
+  % \ispace{x}{caption} -- an 8x8 index space, top left at (x,0)
+  \newcommand{\ispace}[2]{%
+    \foreach \i in {0,...,8}{%
+      \draw[gl] ({#1+\i*\c},0) -- ({#1+\i*\c},{-8*\c});
+      \draw[gl] (#1,{-\i*\c}) -- ({#1+8*\c},{-\i*\c});}
+    \node[lb,text=fg] at ({#1+4*\c},{-8*\c-0.75}) {#2};}
+
+  % \cells{x}{style}{col}{row}{w}{h} -- hatch a block of cells, with its grid
+  \newcommand{\cells}[6]{%
+    \path[#2] ({#1+#3*\c},{-#4*\c}) rectangle ({#1+(#3+#5)*\c},{-(#4+#6)*\c});
+    \foreach \i in {1,...,#5}{\foreach \j in {1,...,#6}{%
+      \draw[#2,pattern=none] ({#1+(#3+\i-1)*\c},{-(#4+\j-1)*\c}) rectangle ++(\c,-\c);}}}
+
+  \ispace{0}{work item index space}
+  \ispace{7.04}{buffer index space}
+  % work item index space: the two chunks
+  \cells{0}{nbo}{5}{3}{2}{2}
+  \cells{0}{nbb}{1}{6}{1}{1}
+  % buffer index space: what they access
+  \cells{7.04}{nbo}{5}{1}{2}{6}
+  \cells{7.04}{nbb}{0}{5}{3}{3}
+  % the heavier row boundary stays on top
+  \foreach \x in {0,7.04}{%
+    \draw[draw=fg,line width=1.6pt] (\x,{-7*\c}) -- ({\x+8*\c},{-7*\c});}
+
+  \node[lb,text=accent,anchor=south west] at (3.85,1.05) {neighborhood(2, 0)};
+  \node[lb,text=blu,anchor=south west]    at (3.85,0.40) {neighborhood(1, 1)};
+\end{tikzpicture}
+\end{document}

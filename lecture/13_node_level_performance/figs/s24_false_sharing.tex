@@ -1,0 +1,27 @@
+% False sharing: core 0 writes the first 8 bytes of the line, core 1 the
+% second 8 bytes. Each write invalidates the *whole* line in every other copy,
+% so the line keeps travelling through the hierarchy although the two threads
+% never touch the same data.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\begin{document}
+\begin{tikzpicture}[px]
+  \cachehierarchy
+  \cacheline{823.3}{241.3}{lane0,lane1,lane2,lane3}
+  \cacheline{822.4}{351.1}{lane0,lane1,lane2,lane3}
+  \cacheline{704.3}{461.4}{lane0,lane1,lane2,lane3}
+  \cacheline{938.9}{461.4}{lane0,lane1,lane2,lane3}
+  % invalidated copies
+  \invalid{850.4}{248.1}{uibkorange}
+  \invalid{904.6}{248.1}{uibknavy}
+  \invalid{849.5}{357.9}{uibkorange}
+  \invalid{903.7}{357.9}{uibknavy}
+  \invalid{785.6}{468.2}{uibknavy}
+  \invalid{966.0}{468.2}{uibkorange}
+  % the slot each core actually accesses
+  \draw[access,draw=lane0ink] (731.4,515.6) -- (731.4,476.0);
+  \draw[access,draw=lane1ink] (1020.2,515.6) -- (1020.2,476.0);
+  \cacheframe
+\end{tikzpicture}
+\end{document}

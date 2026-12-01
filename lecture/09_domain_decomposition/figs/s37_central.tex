@@ -1,0 +1,16 @@
+% Centralized load balancing: one scheduler hands out work to all workers and
+% collects their results.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    worker/.style={rank,minimum size=14mm,font=\sffamily},
+    sched/.style={circle,fill=uibkorange,text=inkdark,minimum size=19mm,
+                  inner sep=0pt,font=\sffamily}]
+  \node[sched] (s) at (0,0) {Scheduler};
+  \foreach \n/\y in {0/2.4, 1/0.8, 2/-0.8, 3/-2.4}{%
+    \node[worker] (w\n) at (4.8,\y) {Worker};
+    \draw[flow,line width=1.2pt,transform canvas={shift={(0,1.1mm)}}] (s) -- (w\n);
+    \draw[flow,line width=1.2pt,transform canvas={shift={(0,-1.1mm)}}] (w\n) -- (s);}
+\end{tikzpicture}
+\end{document}

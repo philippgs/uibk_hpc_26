@@ -1,0 +1,944 @@
+---
+title: "Node-Level Performance"
+subtitle: "703308 VO High-Performance Computing"
+author: "Philipp Gschwandtner"
+institute: "University of Innsbruck"
+format:
+  revealjs:
+    footer: "703308 VO High-Performance Computing — Node-Level Performance"
+---
+
+## Motivation
+
+:::: {.columns}
+::: {.column width="62%"}
+- So far, we've discussed MPI, domain decomposition, load balancing, one-sided communication, etc.
+  - primarily significant in inter-node performance discussion
+- What about intra-node?
+  - optimizing instruction set architecture use
+  - SIMD/vectorization
+  - ccNUMA, data placement, cache optimizations
+  - thread/core mappings
+  - …?
+:::
+::: {.column width="38%"}
+![](figs/out/s02_node_level.svg){style="margin-top: 169px" height="276"}
+:::
+::::
+
+## Overview
+
+- On-chip heterogeneity
+- Vectorization
+- Common node-level pitfalls, esp. with OpenMP
+
+## On-chip heterogeneity
+
+:::: {.columns}
+::: {.column width="22%"}
+::: {style="text-align: right; font-size: 0.8em; margin-top: 2.6em;"}
+P core (Golden Cove)\
+up to 5 GHz, HT, private L2
+
+::: {style="margin-top: 3.4em;"}
+E core (Gracemont)\
+up to 4 GHz, no HT, shared L2
+:::
+:::
+:::
+::: {.column width="78%"}
+![](img/s04_alder_lake.png){.fig-card height="470"}
+:::
+::::
+
+## Alder Lake die shot {.center-figs}
+
+![](img/s05_die_shot.jpg){fig-align="center" height="420"}
+
+::: {style="text-align: center; font-size: 0.7em;"}
+20.5 mm × 10.5 mm
+:::
+
+## Alder Lake die shot annotated {.center-figs}
+
+![](img/s06_die_shot_annotated.jpg){fig-align="center" height="470"}
+
+## Alder Lake take-aways
+
+- Affinity keeps gaining significance
+  - fast P-cores and efficient E-cores on the same chip\
+    (note that ARM has been doing this for years with big.LITTLE but for different reasons)
+  - OS scheduler and programs need to be aware
+  - e.g. previous images show an 8P+8E configuration
+- L3 cache layout leads to on-chip NUMA
+  - all L3 cache is accessible to every core but not with the same performance
+  - has been the case at least since Haswell (~2014)
+- Vectorization units take up a lot of transistor space
+
+## Vectorization
+
+:::: {.columns}
+::: {.column width="48%"}
+- modern CPUs have vector units
+  - allow multiple data per instruction
+  - performance gains of up to e.g. 4x ("SIMD width")
+  - no thread- or process parallelism involved!
+- available operations and width depend on your software/hardware stack
+  - hard to code manually (compiler intrinsics or assembly)
+:::
+::: {.column width="52%"}
+![](figs/out/s08_simd.svg){width="100%"}
+:::
+::::
+
+## Vectorization is ubiquitous
+
+:::: {.columns}
+::: {.column width="55%"}
+![](img/s09_raspberry_pi.png){.fig-card width="100%"}
+
+::: {.fig-legend style="font-size: 0.85em; margin-left: 2.5em;"}
+![](img/s09_a64fx.png){style="height: 100px"}
+
+ARM SVE\
+Fujitsu A64FX (Fugaku's CPUs)
+:::
+:::
+::: {.column width="45%"}
+::: {.fig-legend style="font-size: 0.85em; row-gap: 0.7em; margin-left: 0.8em;"}
+![](img/s09_gear_s2.png){style="height: 160px"}
+
+ARM Neon\
+Samsung Gear S2 3G (~2015)
+
+![](img/s09_apple_m1.jpg){style="height: 110px"}
+
+ARM Neon\
+Apple M1 (~2020)
+
+![](img/s05_die_shot.jpg){style="height: 80px"}
+
+Intel AVX2\
+Alder Lake (~2021)
+:::
+:::
+::::
+
+## Vectorization hardware cheat sheet
+
+:::: {.columns}
+::: {.column width="7%"}
+![](figs/out/s10_widths.svg){style="margin-top: 34px" height="469"}
+:::
+::: {.column width="93%"}
+- Intel/AMD
+  - 1997: MMX – 64 bit, integer only, 2x 32 bit or 4x 16 bit or …
+  - 1999: SSE – 128 bit, adds float, 4x 32 bit
+  - 2000: SSE2 – 128 bit, adds double-precision (2x 64 bit) and 4x 32 bit integer
+  - 2004: SSE3 – incremental update to SSE2, adds DSP and same-register
+  - 2006: SSSE3 – supplement to SSE3, adds permutation and fixed-point
+  - 2006: SSE4 – adds higher-level features such as dot product or population count
+  - 2011: AVX – extension to 256 bit for floats, 3 operands
+  - 2013: AVX2 – adds 256 bit integer support and fused multiply-add (FMA)
+  - 2016: AVX-512 – extension to 512 bit, several sets of instructions depending on CPU
+:::
+::::
+
+## Vectorization hardware cheat sheet cont'd
+
+- ARM
+  - Neon: 128 bit width, integer and single-precision float (double-precision for 64 bit CPUs)
+  - Helium: light-weight variant of Neon, less registers, aimed at low-power
+  - SVE: new & incompatible with Neon, up to 2048 bit width, directly aimed at HPC and ML
+  - SVE2: extends instruction set for multimedia, communication (LTE), etc. use cases
+- Apple M1/Mx
+  - implements Neon
+- IBM
+  - VMX/VMX128: integer and single-precision floats, up to 4x 32 bit, used in e.g. Xbox 360
+  - VSX: extends to 2x 64 bit and double-precision
+
+## How to check support using `/proc/cpuinfo`
+
+::: {style="font-size: 0.68em;"}
+::: {.code-cols break="22"}
+```{.default code-line-numbers="22-31"}
+$ cat /proc/cpuinfo
+
+processor       : 0
+vendor_id       : AuthenticAMD
+cpu family      : 23
+model           : 113
+model name      : AMD Ryzen 7 3700X 8-Core Processor
+stepping        : 0
+microcode       : 0x8701021
+cpu MHz         : 3600.000
+cache size      : 32768 KB
+physical id     : 0
+siblings        : 16
+core id         : 7
+cpu cores       : 16
+apicid          : 15
+initial apicid  : 15
+fpu             : yes
+fpu_exception   : yes
+cpuid level     : 17
+wp              : yes
+flags           : fpu vme de pse tsc msr pae mce cx8 apic sep
+mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall
+nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl
+tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf pni
+pclmuldq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx
+f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a
+misalignsse 3dnowprefetch osvw wdt topoext cpb hw_pstate ibpb
+stibp fsgsbase bmi1 avx2 smep bmi2 cqm rdt_a rdseed adx smap
+clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves clzero
+xsaveerptr virt_ssbd overflow_recov succor smca
+bogomips        : 7200.00
+TLB size        : 3072 4K pages
+clflush size    : 64
+cache_alignment : 64
+address sizes   : 48 bits physical, 48 bits virtual
+power management: ts ttp hwpstate cpb eff_freq_ro
+```
+:::
+:::
+
+## CPUID
+
+:::: {.columns}
+::: {.column width="50%"}
+- Allows you to check for CPU properties and features
+  - e.g. CPU vendor, model, family, revision
+  - instruction set features (e.g. AVX support)
+  - other features (e.g. `constant_tsc`)
+- virtually every CPU these days supports the `CPUID` instruction
+:::
+::: {.column width="50%"}
+```asm
+mov eax, 0x0
+cpuid
+
+; output will be:
+; ebx: 0x756E6547
+; edx: 0x49656E69
+; ecx: 0x6C65746E
+; spelling „GenuineIntel“ in ASCII
+```
+:::
+::::
+
+## Controlling vectorization in software
+
+- automatic vectorization by the compiler
+  - e.g. gcc: `-ftree-vectorize -fopt-info-vec-all -march=tigerlake`
+  - e.g. MSVC: `/Qvec-report:2 /arch:avx2`
+- manual vectorization
+  - using OpenMP: `#pragma omp simd ...`
+    - Visual Studio: requires 2019 or higher and `/openmp:experimental`
+  - using compiler-specific intrinsics in C/C++: `_mm_add_ps(...)`
+  - using ISA-specific assembly: `vaddps`
+
+## Controlling instruction sets in general
+
+::: {style="font-size: 0.8em;"}
+- `-march`
+  - assume at minimum this architecture to be available
+  - e.g. compiling `-march=tigerlake` and running on a Sandy Bridge will crash your program with SIGILL (illegal instruction), [but only if]{.underline} modern instructions are actually emitted by compiler
+- `-mtune`
+  - optimize for a specific architecture but do not impose as minimum requirement
+  - e.g. `-march=sandybridge -mtune=tigerlake`
+- `-m<ISA-feature>` or `-mno-<ISA-feature>`
+  - enables/disables the specified instruction set, allows more fine-grained use of ISA features compared to `-march`
+  - e.g. `-mavx2`
+- Two special presets
+  - `-march=generic`: target a generic ISA of "current" CPUs (can change between compiler versions!)
+  - `-march=native`: target the architecture you are currently compiling on
+  - also work for `-mtune`
+:::
+
+## Verifying vectorization
+
+:::: {.columns}
+::: {.column width="50%"}
+- indirect means (derived metrics)
+  - wall time
+  - performance/throughput
+  - CPU core clock frequency (AVX)
+  - …
+- direct means
+  - compiler output (=assembly code)
+  - vectorization performance counters
+:::
+::: {.column width="50%"}
+- Be aware however, vectorized instructions exist in scalar and packed form
+  - packed: working on multiple data
+  - scalar: working on single data only
+- Packed is what you're aiming for!
+:::
+::::
+
+## Reading vectorized assembly {.center-figs}
+
+![](figs/out/s17_asm.svg){fig-align="center" height="490"}
+
+## What could go wrong with automatic vectorization?
+
+:::: {.columns}
+::: {.column width="50%"}
+- compiler-based auto-vectorization (e.g. GCC's [`-ftree-vectorize`]{style="white-space: nowrap;"})
+  - requires analysis and heuristics
+  - has lots of points of failure
+    - loop-carried dependencies
+    - pointer aliasing
+    - memory alignment
+    - data type mixing
+    - too complex control flow / code in general
+    - numerical stability issues
+:::
+::: {.column width="50%"}
+```c
+void foo(double* a, double* b) {
+  for(int i=0; i<32; ++i) {
+    a[i] = b[i] * 2;
+  }
+}
+```
+:::
+::::
+
+## OpenMP `simd` directive
+
+:::: {.columns}
+::: {.column width="48%"}
+- portable vectorization without compiler- or hardware-specific intrinsics
+  - no need to know about GCC/LLVM/Intel/ARM…
+- not the be-all end-all solution to vectorization but can help a lot
+- can be combined with `for` directive
+  - distributes vectorized loop iteration chunks among threads
+:::
+::: {.column width="52%"}
+```c
+// note: aligned_alloc requires -std=c11
+int* a = aligned_alloc(32,
+                       sizeof(int)*SIZE);
+int* b = aligned_alloc(32,
+                       sizeof(int)*SIZE);
+
+// initialize a, b, and f...
+
+#pragma omp simd aligned(a,b:32)
+for(int i = 0; i < SIZE; ++i) {
+  b[i] += a[i] * f;
+}
+```
+:::
+::::
+
+## Vectorization performance comparison
+
+:::: {.columns}
+::: {.column width="52%"}
+- LCC2, gcc/8.2.0, single-threaded,
+  - `-march=native`\
+    `-mtune=native`\
+    `-O2`
+- $10^8$ vector sums on integer arrays of length 64
+  - code example of previous slide
+- execution time reduced by 3.84x
+  - 4 integers per operation + some overhead
+:::
+::: {.column width="48%"}
+![](figs/out/s20_simd.svg){width="100%"}
+:::
+::::
+
+## Vectorization hazards
+
+::: {style="font-size: 0.7em;"}
+::: {.fig-legend style="row-gap: 0.2em;"}
+![](img/s21_cross.png){style="height: 56px"}
+
+- Need data types and arithmetic operations suitable for vectorization
+  - might require changing your implementation
+
+![](img/s21_cross.png){style="height: 56px"}
+
+- Automatic only: Program analysis must deem vectorization to be safe
+  - can override manually using e.g. OpenMP or intrinsics
+
+![](img/s21_snail.png){style="height: 56px"}
+
+- Need enough instructions in stream to mitigate any static overheads
+  - okay if run repetitively in a loop
+
+![](img/s21_snail.png){style="height: 56px"}
+
+- Data should be properly aligned (though diminishing impact with each CPU generation update)
+  - okay if using aligned allocations and hinting alignment to compiler
+
+![](img/s21_snail.png){style="height: 56px"}
+
+- Code should not be memory-bound
+  - okay if e.g. using loop blocking/tiling to fit data chunks in L1 cache
+
+![](img/s21_snail.png){style="height: 56px"}
+
+- Code should not be branch-bound
+  - okay if using loop unrolling (often done automatically by compiler anyway)
+:::
+
+::: {style="margin: 0.6em 0 0 calc(56px + 0.8em);"}
+- Any of the above can cause vectorization to fail (not vectorized (![](img/s21_cross.png){style="height: 1.2em; display: inline; vertical-align: middle; margin: 0"}) or low performance (![](img/s21_snail.png){style="height: 1.2em; display: inline; vertical-align: middle; margin: 0"}))
+:::
+:::
+
+# Common Node-Level (esp. OpenMP) Pitfalls
+
+## False sharing
+
+:::: {.columns}
+::: {.column width="50%"}
+- common performance pitfall in shared-memory programming
+  - cache coherence tries to keep all data up-to-date and valid for all threads
+  - can cause unnecessary coherence traffic and cache misses for multi-threaded programs
+
+![](figs/out/s23_cache_line.svg){fig-align="center" width="400"}
+:::
+::: {.column width="50%"}
+```c
+double sum = 0.0;
+double sum_local[MAX_NUM_THREADS];
+
+#pragma omp parallel
+{
+  int me = omp_get_thread_num();
+  sum_local[me] = 0.0;
+
+  #pragma omp for
+  for (int i = 0; i < N; i++)
+    sum_local[me] += x[i] * y[i];
+
+  #pragma omp atomic
+  sum += sum_local[me];
+}
+```
+:::
+::::
+
+## False sharing cont'd
+
+:::: {.columns}
+::: {.column width="50%"}
+- thread 1
+  - reads first 8 bytes
+    - causes entire cache line to be fetched
+  - writes first 8 bytes
+    - entire cache line invalidated for thread 2
+- thread 2
+  - reads second 8 bytes
+    - causes entire cache line to be fetched
+  - writes second 8 bytes
+    - entire cache line invalidated for thread 1
+:::
+::: {.column width="50%"}
+![](figs/out/s24_false_sharing.svg){width="100%"}
+:::
+::::
+
+## Possible solution to false sharing: padding
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+double sum = 0.0;
+double sum_local[MAX_NUM_THREADS];
+
+#pragma omp parallel
+{
+  int me = omp_get_thread_num();
+  sum_local[me] = 0.0;
+
+  #pragma omp for
+  for (int i = 0; i < N; i++)
+    sum_local[me] += x[i] * y[i];
+
+  #pragma omp atomic
+  sum += sum_local[me];
+}
+```
+:::
+::: {.column width="50%"}
+```c
+double sum = 0.0;
+double sum_local[MAX_NUM_THREADS][8];
+
+#pragma omp parallel
+{
+  int me = omp_get_thread_num();
+  sum_local[me][0] = 0.0;
+
+  #pragma omp for
+  for (int i = 0; i < N; i++)
+    sum_local[me][0] += x[i] * y[i];
+
+  #pragma omp atomic
+  sum += sum_local[me][0];
+}
+```
+:::
+::::
+
+## Possible solution to false sharing: padding cont'd
+
+:::: {.columns}
+::: {.column width="50%"}
+- thread 1
+  - reads first 8 bytes of first cache line
+    - causes first cache line to be fetched
+  - writes first 8 bytes
+- thread 2
+  - reads first 8 bytes of second cache line
+    - causes second cache line to be fetched
+  - writes second 8 bytes
+- drawback: memory footprint increase
+:::
+::: {.column width="50%"}
+![](figs/out/s26_padding.svg){width="100%"}
+:::
+::::
+
+## How to determine padding size
+
+- Read documentation to check for your specific CPU
+  - most x86 and ARM systems use 64 byte cache lines
+  - IBM POWER: 128 bytes, IBM z: 256 bytes
+  - do not hard-code this, bad practice
+- Better yet, ask tools, e.g.
+  - `std::hardware_destructive_interference_size`: C++17 constant for L1 cache line size (constructive variant also available)
+  - `cat /sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size`: ask OS kernel for CPU0 and cache level 1 (index: level & instruction/data cache identifier)
+  - `papi_mem_info`: executable, part of PAPI library, gives cache hierarchy information
+
+## False sharing performance comparison (LCC2, 10^9^ iterations)
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figs/out/s28_llc_misses.svg){width="100%"}
+:::
+::: {.column width="50%"}
+![](figs/out/s28_wall_time.svg){width="100%"}
+:::
+::::
+
+## First touch & NUMA – how to initialize your data?
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+double* x = malloc(sizeof(double)*SIZE);
+double* y = malloc(sizeof(double)*SIZE);
+
+for(int i = 0; i < SIZE; ++i) {
+  x[i] = 0.0; y[i] = 1.0;
+}
+
+#pragma omp parallel
+{
+  #pragma omp for schedule(static)
+  for(int i = 0; i < SIZE; ++i) {
+    x[i] += y[i];
+  }
+}
+```
+:::
+::: {.column width="50%"}
+```c
+double* x = malloc(sizeof(double)*SIZE);
+double* y = malloc(sizeof(double)*SIZE);
+
+#pragma omp parallel
+{
+  #pragma omp for schedule(static)
+  for(int i = 0; i < SIZE; ++i) {
+    x[i] = 0.0; y[i] = 1.0;
+  }
+  #pragma omp for schedule(static)
+  for(int i = 0; i < SIZE; ++i) {
+    x[i] += y[i];
+  }
+}
+```
+:::
+::::
+
+## Sequential vs. parallel initialization on NUMA
+
+:::: {.columns}
+::: {.column width="52%"}
+::: {style="font-size: 0.8em;"}
+- data is not allocated upon allocation but upon first access ("*first touch*")
+  - happens when you initialize data in the RAM module of the initializing thread
+- sequential initialization
+  - all data resides with RAM modules of the core of the initializing thread
+  - causes bottleneck on single memory bus, additional inter-CPU traffic and higher latency for core 1
+- parallel initialization
+  - data resides with RAM of the threads initializing the respective chunk of data
+  - only downside: need to have same domain decomposition & parallelization in initialization and computation
+:::
+:::
+::: {.column width="48%"}
+![](figs/out/s30_first_touch.svg){width="100%"}
+:::
+::::
+
+## Performance impact of first touch and NUMA
+
+:::: {.columns}
+::: {.column width="50%"}
+- hudson server (2x Intel Xeon E5-2699 v3 18-core), gcc 6.3.0, $10^8$ double elements, 10 repetitions
+- performance improvement of compute loop (not initialization!) of 2.17x
+:::
+::: {.column width="50%"}
+![](figs/out/s31_first_touch.svg){width="100%"}
+:::
+::::
+
+## Performance impact of first touch and NUMA cont'd
+
+:::: {.columns}
+::: {.column width="50%"}
+- same platform, stream memory benchmark, 3 threads per CPU
+  - <https://www.cs.virginia.edu/stream/>
+- between 2.08x and 2.20x higher bandwidth
+- impact can vary a lot and depends also on your hardware platform
+:::
+::: {.column width="50%"}
+![](figs/out/s32_stream.svg){width="100%"}
+:::
+::::
+
+## Summary
+
+- Alder Lake, hardware architecture characteristics, implications
+- Vectorization
+- common shared-memory programming pitfalls
+
+## Image sources {.smaller}
+
+::: {.small}
+- **Intel Architecture Day slide:** <https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf>
+- **Alder Lake die shots:** <https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/>
+- **Raspberry Pi 4:** <https://geizhals.eu/raspberry-pi-4-modell-b-a2081127.html>
+- **Samsung Gear S2 3G:** <https://geizhals.eu/samsung-gear-s2-3g-black-a1318676.html>
+- **Apple M1:** <https://www.computerbase.de/2020-11/apple-m1-analyse/>
+- **Fujitsu A64FX:** <https://www.hpcwire.com/2020/02/03/fujitsu-arm64fx-supercomputer-to-be-deployed-at-nagoya-university/>
+- **Snail:** <https://live.staticflickr.com/3620/3391918403_188330c938_b.jpg>
+- **SYCL logo (appendix):** The Khronos Group
+:::
+
+# Appendix: Accelerators & SYCL
+
+## Motivation for using SYCL
+
+- CUDA: very mature but limited to Nvidia, language extension
+- Any alternatives?
+  - OpenCL: lots of boilerplate, often deprecated, outdated by today's standards
+  - ROCm/HIP: limited to AMD, language extension
+  - C++ AMP: deprecated since VS 2022, language extension
+  - OpenMP: supports accelerators, requires decent amount of optimization
+  - etc…
+  - SYCL!
+
+## SYCL
+
+:::: {.columns}
+::: {.column width="72%"}
+- Khronos industry standard
+  - successor of OpenCL
+- programming model / specification, not an implementation
+  - several implementations available, see next slide
+  - not limited to a specific vendor or even accelerator type (e.g. FPGAs)
+- single-source (!), high-level, C++-based, programming model specifically tailored towards accelerator computing
+  - essentially an embedded DSL within C++
+- Leverages C++ semantics to provide abstractions for boilerplate code
+  - data migration from/to accelerator, kernel specification, etc.
+:::
+::: {.column width="28%"}
+![](img/s37_sycl_logo.png){width="100%"}
+:::
+::::
+
+## SYCL implementations, software and hardware targets {.center-figs}
+
+![](figs/out/s38_sycl_implementations.svg){fig-align="center" height="520"}
+
+## SYCL compilation flow (e.g. hipSYCL)
+
+:::: {.columns}
+::: {.column width="48%"}
+- Compiler driver invokes both host and device compiler respectively
+  - can be architecture-specific, e.g. AMD HIP
+  - allows compiling for multiple architectures simultaneously into a single executable
+  - host compilation pass requires only C++
+- Driver then merges compiled device and host binaries into single executable
+  - kernels are mapped to the host code at the correct location via their names (C++ type names)
+:::
+::: {.column width="52%"}
+![](figs/out/s39_sycl_compilation.svg){width="100%"}
+:::
+::::
+
+## General accelerator execution model {.center-figs}
+
+![](figs/out/s40_execution_model.svg){fig-align="center" height="442"}
+
+## Basic SYCL concepts
+
+- SYCL buffers encapsulate 1D – 3D dense, typed data
+  - are handles to data in device memory
+  - data movements to/from device are handled via explicit *"accessors"* that specify read/write behaviour, creating an accessor means the underlying data is moved
+- SYCL queue controls device activities
+  - submission of command groups
+  - synchronization with host code
+- SYCL command groups
+  - hold the actual kernel function, its range and accessors
+
+## Code example: vector addition in SYCL
+
+```cpp
+cl::sycl::queue queue;
+
+cl::sycl::buffer<float, 2> buf_a(host_a.data(), cl::sycl::range<2>(512, 512));
+cl::sycl::buffer<float, 2> buf_b(host_b.data(), cl::sycl::range<2>(512, 512));
+cl::sycl::buffer<float, 2> buf_c(host_c.data(), cl::sycl::range<2>(512, 512));
+
+queue.submit([=](cl::sycl::handler& cgh) {
+  auto r_a = buf_a.get_access<cl::sycl::access::mode::read>(cgh);
+  auto r_b = buf_b.get_access<cl::sycl::access::mode::read>(cgh);
+  auto w_c = buf_c.get_access<cl::sycl::access::mode::write>(cgh);
+  cgh.parallel_for<class KernelName>(cl::sycl::range<2>(512, 512),
+    [=](cl::sycl::item<2> item) {
+      w_c[item] = r_a[item] + r_b[item];
+  });
+});
+```
+
+## General good practice with accelerators
+
+::: {style="font-size: 0.8em;"}
+- In order to obtain high performance, you need to live on the accelerator
+  - avoid data transfers between device and host whenever possible
+  - PCI Express is fast, but it's not that fast\
+    (e.g. Nvidia RTX 4090 memory bandwidth ~1 TB/s, PCIe 4.0 16x bandwidth ~32 GB/s)\
+    (e.g. Nvidia H100 memory bandwidth ~3 TB/s, PCIe 5.0 16x bandwidth ~64 GB/s)
+- Try to implement algorithms with structured, regular, localized patterns
+  - similar to SIMD code, just on a much larger scale
+  - use contiguous memory access whenever possible
+  - GPUs are not designed for irregular codes
+  - highly local data access patterns preferred (e.g. stencils) over global data access (e.g. reductions)
+- Do not port every application to accelerators (e.g. GPUs)
+  - at least consider others, e.g. FPGAs
+  - often: simply stick to CPUs
+:::
+
+## Not Discussed Today
+
+- Pipelining and proper use of (super)scalarity
+  - largely influenced by instruction mix/scheduling of the compiler
+- Simultaneous multithreading (e.g. Intel Hyper-Threading)
+  - only duplicates part of the CPU state (e.g. program counter)
+  - does not duplicate execution units (ALU, FPU, etc.)
+  - possible benefits depend heavily on application instruction mix and hardware implementation (Intel: 2-way SMT, IBM POWER9: up to 8-way SMT!)
+- A lot of other stuff
+  - higher order source code optimizations, auto-tuning, etc.
+
+## Recap: OpenMP Programming Model
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- compiler-based parallelization model
+  - mark code regions with directives or *pragmas* (parallel regions, work decomposition, synchronization, etc.)
+- add *clauses* for further information, e.g.
+  - which variables to share, which not to
+  - scheduling strategies
+  - forced execution order
+- offers more than just thread-level parallelism
+  - accelerator offloading
+  - vectorization
+  - etc.
+:::
+:::
+::: {.column width="50%"}
+```c
+int f = ...
+#pragma omp parallel shared(a,b,c,f) default(none)
+{
+  #pragma omp for
+  for(int i = 0; i < 8; ++i) {
+    c[i] = a[i] + b[i] * f;
+  }
+}
+```
+:::
+::::
+
+## Recap: OpenMP Programming Model cont'd
+
+:::: {.columns}
+::: {.column width="46%"}
+![](figs/out/s46_fork_join.svg){fig-align="center" height="450"}
+:::
+::: {.column width="54%"}
+```c
+int f = ...
+#pragma omp parallel shared(a,b,c,f) default(none)
+{
+  #pragma omp for
+  for(int i = 0; i < 8; ++i) {
+    c[i] = a[i] + b[i] * f;
+  }
+}
+```
+:::
+::::
+
+## `simd` clauses
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- `safelen`
+  - maximum number of iterations with no dependencies to be vectorized
+  - increases loop coverage that can be vectorized
+- `aligned`
+  - specify memory alignment in bytes after aligned allocation with e.g. `aligned_alloc()`
+  - allows compiler to use e.g. `vmov`[`a`]{.underline}`ps` instead of `vmov`[`u`]{.underline}`ps`, can improve performance
+:::
+:::
+::: {.column width="50%"}
+```c
+#pragma omp simd safelen(4)
+for(int i=0; i<N; i++) {
+  a[i] = a[i+4] * f;
+}
+
+#pragma omp simd aligned(a,b:32)
+for(int i = 0; i < SIZE; ++i) {
+  b[i] += a[i] * f;
+}
+```
+:::
+::::
+
+## Vectorization and Functions / Loops
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- function calls are problematic
+  - function definition could be too complex for auto-vectorization or hidden in another object file only visible during linking
+  - solution: specify SIMD-capable functions with `declare simd`
+- parallel loops are problematic
+  - chunk size might not fit SIMD width
+  - solution: have OpenMP set chunk size accordingly by adding clause `schedule(simd:static)`
+:::
+:::
+::: {.column width="50%"}
+```c
+#pragma omp declare simd
+int max(int a, int b) {
+  return a > b ? a : b;
+}
+```
+
+::: {style="margin-top: 2.2em;"}
+```c
+#pragma omp for simd schedule(simd:static)
+for(int i = 0; i < SIZE; ++i) {
+  b[i] += a[i] * f;
+}
+```
+:::
+:::
+::::
+
+## `declare simd` Clauses
+
+- `aligned`
+  - specify memory alignment of arguments
+- `inbranch`/`notinbranch`
+  - specifies that function will always/never be called inside a conditional branch of an SIMD loop
+  - required due to masking (conditionally loading arguments in vector registers)
+- `simdlen`
+  - specify preferred SIMD-length, i.e. the number of loop iterations per SIMD invocation
+
+## Accelerator support in OpenMP
+
+- programming accelerators is difficult
+  - usually completely different hardware architecture and ISA (e.g. GPUs)
+  - new/additional software stack
+  - often requires copying data from/to device memory
+  - often lack of debugging tools (I'm looking at you, OpenCL!)
+- OpenMP tries to add abstraction layer to improve usability
+  - c.f. SIMD support
+- already present in 4.0 (2013!), some clarifications in 4.5,\
+  usability improvements in 5.0 and higher
+  - but check compiler/runtime implementation support!
+
+## `target` directive
+
+:::: {.columns}
+::: {.column width="48%"}
+- creates a target task to be executed on device and maps variables to data environment on device
+  - `map` clause: specify mapping of original data on host to data on device (`to`), vice versa (`from`), or both (`tofrom`)
+:::
+::: {.column width="52%"}
+```c
+void add(float *a, float *b,
+         float *c, int size)
+{
+  #pragma omp target \
+    map(to:a[0:size],b[0:size],size) \
+    map(from:c[0:size])
+  {
+    #pragma omp parallel for
+    for (int i = 0; i < size; i++)
+      c[i] = a[i] + b[i];
+
+  }
+}
+```
+:::
+::::
+
+## Additional accelerator directives and clauses
+
+- `teams`
+  - creates a collection of teams (a single team is always implicitly created if `teams` is not specified)
+  - relevant for performance: barriers only done among threads of the same team (OpenCL: "work group"; CUDA: "thread block")
+- `parallel for`
+  - distribute loop iterations to threads of a team
+- `distribute`
+  - similar to work share constructs but distributes iterations to different teams
+- additional, known clauses can be used, e.g. SIMD
+  - leads to e.g. `#pragma omp target teams distribute parallel for simd`
+
+## OpenMP `target` thread hierarchy
+
+:::: {.columns}
+::: {.column width="54%"}
+::: {style="font-size: 0.85em;"}
+- `target`: work on a device, single-thread only without additional clauses
+- `teams`: create a *league* of several teams, each with a single, initial thread
+  - inter-block parallelism
+- `parallel` creates several threads within each team
+  - intra-block parallelism
+- `simd`: vectorize code
+  - e.g. threads of a warp on Nvidia GPUs
+  - AVX on Xeon Phi accelerators
+:::
+:::
+::: {.column width="46%"}
+![](figs/out/s53_target_hierarchy.svg){fig-align="center" height="440"}
+:::
+::::

@@ -1,0 +1,854 @@
+---
+title: "Accelerator Computing"
+subtitle: "703308 VO High-Performance Computing"
+author: "Philipp Gschwandtner"
+institute: "University of Innsbruck"
+format:
+  revealjs:
+    footer: "703308 VO High-Performance Computing — Accelerator Computing"
+---
+
+## Motivation
+
+:::: {.columns}
+::: {.column width="50%"}
+- Accelerator market share in HPC has been steadily increasing and will likely continue to do so
+  - 10 out of top 10 on Green500 list (Nov. 2024)
+- distributed memory clusters with accelerators provide some of the best cost- and energy-efficiency in HPC
+- Application developers **need** to use accelerators to get high performance on modern systems
+:::
+::: {.column width="50%"}
+![](figs/out/s02_top500.svg){width="100%"}
+:::
+::::
+
+## Motivation
+
+- More difficult than "regular" parallelism
+  - different memory address spaces (up to now)
+  - completely different hardware architecture
+- "Understanding hardware is important to understand performance." (Lukas Einkemmer)
+  - even more significant in GPU and heterogeneous-hardware computing
+
+## Overview
+
+- Hardware
+  - very brief crash course
+- Software
+  - mainly focusing on SYCL
+- Current hardware trends
+
+## Accelerator technologies
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.9em;"}
+- multiple accelerator technologies for different use cases
+  - GPUs: originally graphics processing, recently (~15 years) scientific computing
+  - TPUs: deep learning & linear algebra
+  - DPUs: big data processing
+  - FPGA: programmable hardware for varying workloads
+  - etc.
+- We'll mostly focus on GPUs for this lecture!
+:::
+:::
+::: {.column width="50%"}
+::: {style="font-size: 0.9em;"}
+- specific properties common to all accelerators
+  - dedicated chips with different ISA
+  - dedicated memory (e.g. GDDR6, HBM)
+    - ~~up to now…~~
+  - connected via some link to the "host" CPU (e.g. PCIe, NVLink)
+    - up to now…
+:::
+:::
+::::
+
+## GPUs
+
+- high-performance computing hardware…
+  - high instruction throughput
+  - high memory bandwidth
+- …for massively parallel problems only
+- GPUs and CPUs are different points on the same hardware design tradeoff
+  - CPU: few threads with high per-thread performance, for branchy code
+  - GPUs: thousands of threads with low per-thread performance, for data-parallelism
+
+## Nvidia GA100 GPU die compared to Intel Alder Lake CPU {.center-figs}
+
+::: {.fig-row}
+::: {style="width: 560px; text-align: center;"}
+![](img/image3.jpeg){width="560"}
+:::
+::: {style="width: 560px; text-align: center;"}
+![](img/image4.jpeg){width="560"}
+:::
+:::
+
+## Relative die size comparison (approximated) {.center-figs}
+
+::: {.fig-row}
+::: {style="width: 560px; text-align: center;"}
+![](img/image3.jpeg){width="560"}
+:::
+::: {style="width: 560px; text-align: center;"}
+![](img/image4.jpeg){width="294"}
+:::
+:::
+
+## GPU hardware
+
+:::: {.columns}
+::: {.column width="32%"}
+::: {style="font-size: 0.9em;"}
+- a "core" consists of multiple hardware threads
+  - some of which share a program counter, e.g. must execute SIMD-style (newer architectures are increasingly flexible)
+- further subdivision of core → block → thread common
+  - lots of details…
+:::
+:::
+::: {.column width="68%"}
+![](figs/out/s09_gpu_hardware.svg){width="100%"}
+:::
+::::
+
+## Terminology
+
+- Programming models and hardware vendors use different terminology to largely mean the same thing
+
+<br>
+
+| CUDA | SYCL | OpenCL |
+| --- | --- | --- |
+| SM | CU | CU |
+| SM core | PE | PE |
+| thread | work item | work item |
+| block | work group | work group |
+
+## Mapping software to hardware
+
+![](figs/out/s11_mapping.svg){fig-align="center" width="100%"}
+
+- hardware always deals in fixed-sized numbers of threads (e.g. 32)
+  - You requested 7 threads? hardware runs 32 and discards the result of the last 25
+  - You requested 33 threads? hardware runs 64 and discards the result of the last 31
+
+## Key hardware concept differences w.r.t. CPUs
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- GPUs are very good at frequent context switching for latency hiding
+  - run a couple of threads
+  - suspend them (e.g. when stalling due to data access)
+  - run a couple of other threads
+  - do this for a total of several thousand threads
+- GPUs are very bad at irregular memory access
+  - ideally, try to have coalesced memory access, meaning contiguous work items access contiguous memory addresses
+:::
+:::
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- explicit "caches"
+  - called shared memory or local memory (depending on programming model)
+  - need to be managed explicitly by the user
+- precision can affect performance a lot
+  - double-precision vs. single-precision: up to a factor of 64!
+  - there are AI-specific datatypes (e.g. INT4)
+:::
+:::
+::::
+
+# Accelerator Programming Models
+
+## Key concept: asynchronous execution
+
+:::: {.columns}
+::: {.column width="46%"}
+- Accelerators are dedicated processing units
+  - have their own clock rate, memory controllers, memory, etc.
+  - they execute programs asynchronously
+  - host only tells the device when to do what and later checks for the result
+- Implications
+  - kernel submission time should not be mistaken for kernel execution time
+:::
+::: {.column width="54%"}
+![](figs/out/s14_async.svg){fig-align="center" height="430"}
+:::
+::::
+
+## Key concept: different memory address spaces
+
+:::: {.columns}
+::: {.column width="56%"}
+- Accelerators can have dedicated memory
+- implications
+  - functional: cannot be accessed directly from the host, requires copy operations (sometimes handled automatically, e.g. CUDA unified memory, SYCL unified shared memory, etc.)
+  - performance: communication between host and device is expensive, keep at minimum
+:::
+::: {.column width="44%"}
+::: {style="text-align: center; line-height: 0;"}
+![](img/host_cpu_ram.png){height="150"}
+
+![](figs/out/s15_link.svg){height="96"}
+
+![](img/gpu_tesla.png){height="150"}
+:::
+:::
+::::
+
+::: {.aside}
+<https://techdifferent.it/2019/08/08/amd-ecco-i-nuovi-processori-per-i-server-epyc/>, <http://www.pngall.com/ram-png>
+:::
+
+## Programming model
+
+:::: {.steps style="font-size: 0.8em;"}
+::: {}
+- kernel
+  - consists of multiple thread blocks, all working on the same problem in a different iteration space range
+  - all thread blocks within a kernel often referred to as "grid"
+:::
+![](figs/out/s16a_kernel.svg)
+
+::: {}
+- thread block
+  - logical grouping of threads
+  - multiple thread blocks execute independently (can be in parallel, can be in sequence, depending on available hardware resources)
+  - are subdivided into multiple warps/wavefronts
+:::
+![](figs/out/s16b_block.svg)
+
+::: {}
+- thread
+  - single, sequential executing entity
+:::
+![](figs/out/s16c_thread.svg)
+::::
+
+## Motivation for using SYCL
+
+- CUDA: very mature but limited to Nvidia, language extension
+- Any alternatives?
+  - OpenCL: lots of boilerplate, often deprecated, outdated by today's standards
+  - ROCm/HIP: limited to AMD, language extension
+  - C++ AMP: deprecated since VS 2022, language extension
+  - OpenMP: supports accelerators, requires decent amount of optimization
+  - etc…
+  - SYCL!
+
+## SYCL
+
+:::: {.columns}
+::: {.column width="74%"}
+- Khronos industry standard
+  - successor of OpenCL
+- programming model / specification, not an implementation
+  - several implementations available, see next slide
+  - not limited to a specific vendor or even accelerator type (e.g. FPGAs)
+- single-source (!), high-level, C++-based, programming model specifically tailored towards accelerator computing
+  - essentially an embedded DSL within C++
+- Leverages C++ semantics to provide abstractions for boilerplate code
+  - data migration from/to accelerator, kernel specification, etc.
+:::
+::: {.column width="26%"}
+![](img/image9.png){width="100%"}
+:::
+::::
+
+## (Some) SYCL implementations, software and hardware targets {.center-figs}
+
+![](figs/out/s19_sycl_impls.svg){fig-align="center" width="100%"}
+
+## Code example: vector addition in SYCL 2020
+
+```cpp
+#include <sycl/sycl.hpp>
+
+sycl::queue q;
+
+sycl::buffer<float, 2> buf_a(host_a.data(), sycl::range<2>(512, 512));
+sycl::buffer<float, 2> buf_b(host_b.data(), sycl::range<2>(512, 512));
+sycl::buffer<float, 2> buf_c(host_c.data(), sycl::range<2>(512, 512));
+
+q.submit([=](sycl::handler& cgh) {
+  sycl::accessor r_a { buf_a, cgh, sycl::read_only };
+  sycl::accessor r_b { buf_b, cgh, sycl::read_only };
+  sycl::accessor w_c { buf_c, cgh, sycl::write_only };
+  cgh.parallel_for(sycl::range<2>(512, 512),
+    [=](sycl::item<2> item) {
+      w_c[item] = r_a[item] + r_b[item];
+    }
+  );
+});
+```
+
+## Basic SYCL concepts
+
+:::: {.columns}
+::: {.column width="57%"}
+```{.cpp code-line-numbers="|1|3-5|7|8-10|12-14"}
+queue q;
+
+buffer<float, 2> buf_a(host_a);
+buffer<float, 2> buf_b(host_b);
+buffer<float, 2> buf_c(host_c);
+
+q.submit([=](handler& cgh) {
+  sycl::accessor r_a { buf_a, cgh, sycl::read_only };
+  sycl::accessor r_b { buf_b, cgh, sycl::read_only };
+  sycl::accessor w_c { buf_c, cgh, sycl::write_only };
+  cgh.parallel_for(range<2>(512, 512),
+    [=](item<2> item) {
+      w_c[item] = r_a[item] + r_b[item];
+    }
+  );
+});
+```
+:::
+::: {.column width="43%"}
+::: {style="font-size: 0.72em;"}
+- **queue**
+  - controls device activities
+  - submission of command groups
+  - synchronization with host code
+- **buffers**
+  - encapsulate 1D – 3D dense, typed data
+  - are handles to data in device memory
+  - data movements to/from device are handled via explicit **accessors** that specify read/write behaviour, creating an accessor means the underlying data is possibly moved
+- **command groups**
+  - hold the actual kernel function, its range and accessors
+- **kernel**
+  - holds the actual body function with work to be done
+  - will be executed on the device
+:::
+:::
+::::
+
+## SYCL compilation flow (e.g. AdaptiveCpp)
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.9em;"}
+- Compiler driver invokes both host and device compiler respectively
+  - can be architecture-specific, e.g. AMD HIP
+  - allows compiling for multiple architectures simultaneously into a single executable
+  - host compilation pass requires only C++
+- Driver then merges compiled device and host binaries into single executable
+  - kernels are mapped to the host code at the correct location
+  - can optionally give a C++ type name to identify kernels
+
+```cpp
+parallel_for<class KernelName>
+```
+:::
+:::
+::: {.column width="50%"}
+![](figs/out/s22_compile_flow.svg){fig-align="center" width="100%"}
+:::
+::::
+
+## Accessors
+
+:::: {.columns}
+::: {.column width="48%"}
+- Used to access buffers within a kernel
+  - buffers are always accessed through an accessor
+  - enables compile-time safety checks for e.g. invalid writes of read-only data
+  - enables runtime system to establish data flow information
+    - used to generate a dependency graph for executing multiple kernels in parallel
+    - enables implicit data transfers, e.g. copy-back to host buffers
+:::
+::: {.column width="52%"}
+<br>
+
+```cpp
+std::vector<float> host_a(size);
+{
+  buffer<float, 2> buf_a(host_a);
+  // ... submit a command group and get its handler cgh
+  sycl::accessor w_a { buf_a, cgh, sycl::write };
+  // ... submit a kernel that works with w_a
+} // end of object lifetime of buf_a,
+  // data is automatically copied back to host_a
+```
+:::
+::::
+
+## Command group class handlers
+
+:::: {.columns}
+::: {.column width="55%"}
+- `parallel_for`
+  - most often used, provides combined work group and work item parallelism
+  - alternatively `parallel_for_work_group` and `parallel_for_work_item` for explicit hierarchical parallelism
+- `single_task`
+  - sequential execution on a single work item of a single work group
+  - rarely used
+:::
+::: {.column width="45%"}
+- `copy`
+  - for copying data from a to b
+- `fill`
+  - for initializing data
+:::
+::::
+
+Consider the API reference guides (=cheat sheet)\
+<https://www.khronos.org/files/sycl/sycl-121-reference-card.pdf>\
+<https://www.khronos.org/files/sycl/sycl-2020-reference-guide.pdf>
+
+## Queue
+
+:::: {.columns}
+::: {.column width="52%"}
+- controls device activities & synchronizes host and device
+- multiple submissions are either scheduled in parallel or in sequence
+  - depending on their buffer accessors
+    - read/read to same buffer are parallel
+    - read/write write/read write/write are in sequence
+:::
+::: {.column width="48%"}
+![](figs/out/s25_queue.svg){fig-align="center" height="430"}
+:::
+::::
+
+## Queue parallelism & accessor example
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {style="font-size: 0.85em;"}
+```cpp
+q.submit([=](handler& cgh) {
+  sycl::accessor r_a { buf_a, cgh, sycl::read };
+  sycl::accessor w_b { buf_b, cgh, sycl::write };
+  cgh.parallel_for<class Kernel1>(...);
+});
+q.submit([=](handler& cgh) {
+  sycl::accessor r_a { buf_a, cgh, sycl::read };
+  sycl::accessor w_c { buf_c, cgh, sycl::write };
+  cgh.parallel_for<class Kernel2>(...);
+});
+q.submit([=](handler& cgh) {
+  sycl::accessor r_b { buf_b, cgh, sycl::read };
+  sycl::accessor r_c { buf_c, cgh, sycl::read };
+  sycl::accessor w_d { buf_d, cgh, sycl::write };
+  cgh.parallel_for<class Kernel3>(...);
+});
+q.submit([=](handler& cgh) {
+  sycl::accessor w_d { buf_d, cgh, sycl::write };
+  cgh.parallel_for<class Kernel4>(...);
+});
+```
+:::
+:::
+::: {.column width="45%"}
+![](figs/out/s26_dag.svg){fig-align="center" height="400"}
+:::
+::::
+
+## Parallelizing loop iteration ranges using work items
+
+:::: {.columns}
+::: {.column width="50%"}
+```cpp
+for(int i = 0; i < 512; i++) {
+  for(int j = 0; j < 512; j++) {
+    C[i][j] = A[i][j] + B[i][j];
+  }
+}
+```
+:::
+::: {.column width="50%"}
+```cpp
+cgh.parallel_for(range<2>(512, 512),
+  [=](item<2> item) {
+    int i = item.get_id(0);
+    int j = item.get_id(1);
+    C[i][j] = A[i][j] + B[i][j];
+    // or even shorter:
+    C[item] = A[item] + B[item];
+  }
+);
+```
+:::
+::::
+
+- loop ranges become work item ranges
+  - one point in n-dimensional iteration space becomes a single work item
+  - work-items are grouped into work groups and executed in parallel automatically
+
+## Further "limitations" (aka stuff that often doesn't work)
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.8em;"}
+- recursion
+  - some forms, e.g. tail recursion, can be converted into loops
+- exceptions
+  - break normal control flow
+- directly attaching debuggers
+  - greatly depends on the SYCL implementation & backend
+  - some vendors support this (e.g. Nvidia CUDA) through specialized tools
+- virtual function dispatch (see later)
+:::
+:::
+::: {.column width="50%"}
+- SYCL 2020 does not support offsets anymore
+
+```cpp
+for(int i = 1; i < SIZE - 1; i++) {
+ // ...
+}
+```
+
+::: {style="text-align: center; margin: -0.3em 0;"}
+↓
+:::
+
+```cpp
+cgh.parallel_for(range<1>(SIZE - 2),
+  [=](item<1> item) {
+    int i = item.get_id(0) + 1;
+    // ...
+});
+```
+:::
+::::
+
+## Caution: Divergent execution
+
+- GPUs normally require all threads within a warp to execute the same instruction stream in complete lock step
+  - index-based conditionals forces threads to compute data which is then discarded
+  - can pose a performance problem
+
+![](figs/out/s29_divergence.svg){fig-align="center" width="100%"}
+
+## Virtual Function Calls in C++
+
+:::: {.columns}
+::: {.column width="44%"}
+- Virtual function calls in C++ are realized via pointers
+  - every class has a virtual function table (vtable)
+  - depending on the runtime-type of your object, a function at a different address might be called
+:::
+::: {.column width="56%"}
+<br>
+
+![](figs/out/s30_vtable.svg){fig-align="center" width="100%"}
+:::
+::::
+
+## Caution: Virtual Function Calls in SYCL (and CUDA, …)
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.85em;"}
+- CPU RAM and GPU VRAM are distinct memory address spaces
+- pointers become meaningless when transferred between RAM and VRAM (same as shallow data copies in MPI)
+  - requires some form of mitigation
+  - C++ template patterns (CRTP), pseudo-virtual function calls using enumerations, etc…
+- Only affects code running on GPUs
+  - host-only code can use virtual function calls without issues
+:::
+:::
+::: {.column width="50%"}
+:::: {style="display: grid; grid-template-columns: auto auto; column-gap: 0.4em; align-items: center; justify-content: center;"}
+![](figs/out/s31_calls.svg){height="400"}
+
+::: {style="text-align: center; line-height: 0;"}
+![](img/host_cpu_ram.png){height="130"}
+
+![](figs/out/s31_link.svg){height="96"}
+
+![](img/gpu_tesla.png){height="130"}
+:::
+::::
+:::
+::::
+
+::: {.aside}
+<https://techdifferent.it/2019/08/08/amd-ecco-i-nuovi-processori-per-i-server-epyc/>, <http://www.pngall.com/ram-png>
+:::
+
+## Accelerator Cluster Programming
+
+:::: {.columns}
+::: {.column width="52%"}
+::: {style="font-size: 0.8em;"}
+- Combines two very challenging development aspects
+  - *distributed memory programming*
+  - *accelerator computing*
+- Current mainstream approaches
+  - libraries or skeleton frameworks that abstract computation (Limited to specific domains, often hard to extend)
+  - "MPI + X", with "X" often being CUDA (requires users to deal with **both** complexities of distributing data and a relatively low-level accelerator API)
+- Celerity is positioned in between these extremes
+:::
+:::
+::: {.column width="48%"}
+::: {.fig-row style="gap: 0.3em;"}
+![](img/host_cpu_ram.png){height="110"}
+[⋯]{style="font-size: 1.4em;"}
+![](img/host_cpu_ram.png){height="110"}
+[⋯]{style="font-size: 1.4em;"}
+![](img/host_cpu_ram.png){height="110"}
+:::
+
+::: {style="text-align: center; font-size: 2em; line-height: 1;"}
+**+**
+:::
+
+![](img/gpu_tesla.png){fig-align="center" height="250"}
+:::
+::::
+
+::: {.aside}
+<https://techdifferent.it/2019/08/08/amd-ecco-i-nuovi-processori-per-i-server-epyc/>, <http://www.pngall.com/ram-png>
+:::
+
+## The Celerity idea
+
+- A **high-level API** designed from the ground up for accelerator clusters
+  - allows to constrain data structures and processing patterns to ones efficient on accelerators\
+    → less complex than fully general distributed memory programming
+
+:::: {.columns}
+::: {.column width="70%"}
+- Based on the SYCL Khronos industry standard
+  - single-source, modern C++ for accelerators ("embedded DSL")
+  - designed to run on most hardware supported by OpenCL
+  - also supports native CUDA and AMD ROCm execution via hipSYCL
+:::
+::: {.column width="30%"}
+<br>
+
+![](img/image9.png){width="100%"}
+:::
+::::
+
+- Attempt to mitigate adoption issues faced by many frameworks
+- The goal is **not** to beat the performance of year-long manually tuned applications
+
+## Code example: vector addition in Celerity
+
+```{.cpp code-line-numbers="|1|3-5|8-11"}
+celerity::distr_queue queue;
+
+celerity::buffer<float, 2> buf_a(host_a);
+celerity::buffer<float, 2> buf_b(host_b);
+celerity::buffer<float, 2> buf_c(host_c);
+
+queue.submit([=](celerity::handler& cgh) {
+  auto one_to_one = celerity::access::one_to_one<2>();
+  auto r_a = buf_a.get_access<acc::read>(cgh, one_to_one);
+  auto r_b = buf_b.get_access<acc::read>(cgh, one_to_one);
+  auto w_c = buf_c.get_access<acc::write>(cgh, one_to_one);
+  cgh.parallel_for<class KernelName>(sycl::range<2>(512, 512),
+    [=](sycl::item<2> item) {
+      w_c[item] = r_a[item] + r_b[item];
+  });
+});
+```
+
+## Celerity range mappers
+
+:::: {.columns}
+::: {.column width="46%"}
+- arbitrary functors mapping from a K-dimensional kernel execution range chunk to a B-dimensional buffer subrange
+  - allows the runtime system to determine data requirements for specific kernel execution range
+  - provides work/data location information for distributed memory execution
+:::
+::: {.column width="54%"}
+![](figs/out/s35_range_mappers.svg){fig-align="center" width="100%"}
+:::
+::::
+
+## Celerity execution procedure
+
+<video controls loop poster="img/image11.png" width="78%" style="display:block;margin:0.4em auto 0">
+  <source src="img/media1.mp4" type="video/mp4">
+</video>
+
+## Cronos (yes, again!)
+
+:::: {.columns}
+::: {.column width="50%"}
+- Structured grid simulation (finite volume) in astrophysics
+  - gamma ray emissions of binary star system LS 5039
+- Self-written C++14 code
+  - astro- and Particle Physics @ UIBK (Ralf Kissmann, David Huber et al.)
+  - MPI-only (no GPUs!)
+:::
+::: {.column width="50%"}
+```{=html}
+<video controls loop poster="img/image12.png" width="100%" style="display:block;margin:1.2em auto 0">
+  <source src="img/media2.mp4" type="video/mp4">
+</video>
+```
+
+::: {style="text-align: center; font-size: 0.5em;"}
+Density in a binary star system
+:::
+:::
+::::
+
+## Porting considerations for celerity and GPUs
+
+:::: {.columns}
+::: {.column width="50%"}
+✔ structured grid algorithm with minimal global communication
+
+::: {style="margin: -0.4em 0 0 1.2em; font-size: 0.85em;"}
+✓ excellent scalability on up to 1000 cores (>95% parallel efficiency)\
+✓ used in an ongoing PRACE access project on 12288 cores
+:::
+
+✔ Few external dependencies
+
+::: {style="margin: -0.4em 0 0 1.2em; font-size: 0.85em;"}
+✓ C++-14-compliant compiler, MPI, HDF5, GSL
+:::
+:::
+::: {.column width="50%"}
+✘ 40k lines of C++98-style code
+
+::: {style="margin: -0.4em 0 0 1.2em; font-size: 0.85em;"}
+✘ a ton of manual memory management (`new` & `delete`)\
+✘ a ton of virtual function calls\
+✘ custom vector and matrix classes with runtime-defined index ranges, e.g.
+
+```cpp
+matrix.setLow(-5);
+matrix.setHigh(5);
+matrix[-3][2] = ...;
+```
+:::
+:::
+::::
+
+## Main code (SYCL 1.2.1, slightly different syntax than SYCL 2020)
+
+::: {style="font-size: 0.85em;"}
+::: {.code-cols break="18"}
+```cpp
+queue.submit([=](celerity::handler& cgh) {
+
+  auto srcAcc = src.get_access<mode::read>(cgh,
+    celerity::access::neighborhood<3>(2,2,2));
+  auto dstAcc = dst.nom.get_access<mode::write>(cgh,
+    celerity::access::one_to_one<3>());
+
+  Problem problem = {...};
+
+  cgh.parallel_for<class Compute>(range,
+    sycl::id<3>{3,3,3}, [=](sycl::id<3> id) {
+    int z = id.get(0);
+    int y = id.get(1);
+    int x = id.get(2);
+
+    numValsType numVals[DirMax], numValsX[DirMax];
+    numValsType numValsY[DirMax], numValsZ[DirMax];
+    compute(srcAcc, numVals, problem, x, y, z);
+
+    // x direction
+    compute(srcAcc, numValsX, problem, x + 1, y, z);
+    getChanges(dstAcc, problem, numVals, numValsX,
+      x, y, z, DirX);
+
+    // y direction
+    compute(srcAcc, numValsY, problem, x, y + 1, z);
+    getChanges(dstAcc, problem, numVals, numValsY,
+      x, y, z, DirY);
+
+    // z direction
+    compute(srcAcc, numValsZ, problem, x, y, z + 1);
+    getChanges(dstAcc, problem, numVals, numValsZ,
+      x, y, z, DirZ);
+  });
+});
+```
+:::
+:::
+
+## Scalability (IFI cluster, AMD EPYC, RTX 2070, 10 GbE)
+
+:::: {.columns}
+::: {.column width="50%"}
+<br>
+
+::: {style="font-size: 0.8em;"}
+| No. of GPUs | Wall Time [s] | Parallel Efficiency |
+| :-: | :-: | :-: |
+| 1 | 24.77 ± 1.55 × 10^-3^ | 1.00 |
+| 2 | 12.49 ± 6.91 × 10^-4^ | 0.99 |
+| 4 | 6.28 ± 8.12 × 10^-4^ | 0.99 |
+| 8 | 3.35 ± 1.08 × 10^-3^ | 0.93 |
+| 16 | 1.78 ± 3.77 × 10^-4^ | 0.87 |
+:::
+:::
+::: {.column width="50%"}
+![](figs/out/s40_throughput.svg){width="100%"}
+:::
+::::
+
+## General good practice with accelerators
+
+::: {style="font-size: 0.8em;"}
+- In order to obtain high performance, you need to "live" on the accelerator
+  - avoid data transfers between device and host whenever possible
+  - PCI Express is fast, but it's not that fast (only bandwidth example here, latency has the same issue)\
+    (e.g. Nvidia RTX 4090 memory bandwidth ~1 TB/s, PCIe 4.0 16x bandwidth ~32 GB/s)\
+    (e.g. Nvidia H100 memory bandwidth ~3 TB/s, PCIe 5.0 16x bandwidth ~64 GB/s)
+- Try to implement algorithms with structured, regular, localized patterns
+  - similar to SIMD code, just on a much larger scale
+  - use contiguous memory access whenever possible
+  - GPUs are not designed for irregularity
+  - highly local data access patterns preferred (e.g. stencils) over global data access (e.g. reductions)
+- [**Do not blindly port every application to accelerators**]{.underline}
+  - at least consider others, e.g. FPGAs
+  - often: simply stick to CPUs, they're not that bad and they won't be replaced by GPUs!
+:::
+
+## Current trends
+
+:::: {.columns}
+::: {.column width="48%"}
+- stronger integration of CPU and GPU
+  - e.g. Nvidia Grace Hopper: CPU + GPU in a single package
+  - memory/cache consistency is a hot topic
+- GPU/MPI RDMA
+  - allow MPI calls to directly access GPU memory without host RAM detour
+- HBM
+  - stacked high-bandwidth memory
+:::
+::: {.column width="52%"}
+![](img/image13.png){.fig-card fig-align="center" width="78%"}
+
+![](img/image14.png){fig-align="center" height="115"}
+:::
+::::
+
+::: {.aside}
+<https://developer.nvidia.com/blog/nvidia-grace-hopper-superchip-architecture-in-depth/>, <https://wccftech.com/nvidia-hopper-h100-gpu-pictured-worlds-first-4nm-hbm3-chip-for-datacenters/>
+:::
+
+## Conclusion
+
+- GPUs are very capable at massive parallelism
+  - but for suitable problems only
+- SYCL is a modern programming model
+  - main competitor to CUDA, vendor-agnostic
+  - makes it easier to work with accelerators
+  - still requires some effort to get correct applications AND decent performance
+
+## Image sources {.smaller}
+
+::: {.small}
+- **Die shots:** Nvidia GA100 die shot from Nvidia, Intel Alder Lake die shot from Intel via Andreas Schilling (<https://twitter.com/aschilling/status/1453391035577495553>), both annotated by Locuza
+- **AMD EPYC:** <https://techdifferent.it/2019/08/08/amd-ecco-i-nuovi-processori-per-i-server-epyc/>
+- **RAM module:** <http://www.pngall.com/ram-png>
+- **SYCL logo:** The Khronos Group
+- **Cronos video:** Ralf Kissmann (UIBK)
+- **Nvidia Grace Hopper:** <https://developer.nvidia.com/blog/nvidia-grace-hopper-superchip-architecture-in-depth/>
+- **Nvidia H100:** <https://wccftech.com/nvidia-hopper-h100-gpu-pictured-worlds-first-4nm-hbm3-chip-for-datacenters/>
+:::

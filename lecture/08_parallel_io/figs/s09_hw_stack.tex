@@ -1,0 +1,28 @@
+% The general hardware stack, with what each layer does.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\input{_hwstack.tex}
+\begin{document}
+\begin{tikzpicture}[x=0.017cm,y=-0.017cm,
+    desc/.style={text=fg,font=\sffamily\footnotesize,align=center,
+                 text width=6.9cm}]
+  % no hyphenation in the descriptions
+  \hyphenpenalty=10000 \exhyphenpenalty=10000
+  \hwstackpic
+  \node[desc] at (1055,243) {Run the user application, issue high-level I/O
+    requests (e.g.\ via MPI), might do data transformations beforehand};
+  \node[desc] at (1055,333) {Nodes or routers, connect compute nodes to
+    storage nodes, aggregate requests to optimize and ease workload, can offer
+    optimizations such as RDMA};
+  \node[desc] at (1055,400) {Can be shared with compute nodes or dedicated for
+    storage only, also multiple, heterogeneous networks possible for some
+    filesystems (e.g.\ Lustre)};
+  \node[desc] at (1055,472) {Run the actual file system and are in charge of
+    controlling the disk arrays};
+  \node[desc] at (1055,554) {Each handled as a single entity but usually
+    consisting of multiple disks for improved performance and resilience
+    (e.g.\ RAID-5/6)};
+  \hwframe
+\end{tikzpicture}
+\end{document}

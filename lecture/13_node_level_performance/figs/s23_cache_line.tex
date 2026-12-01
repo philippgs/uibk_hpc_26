@@ -1,0 +1,20 @@
+% False sharing: the per-thread partial sums sum_local[0..3] are adjacent
+% doubles, so all four land in one 64-byte cache line.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-163,-461)}]
+  \foreach \i in {0,...,3}{%
+    \pgfmathsetmacro{\x}{178.6+\i*96.1}
+    \draw[lane\i] (\x,575.5) rectangle ++(96.1,24.5);
+    \hbraceup{\x+2}{\x+94}{566}{lane\i ink}
+    \node[font=\sffamily,text=lane\i ink] at (\x+48,525) {T\the\numexpr\i+1\relax};}
+  % the one partial sum a thread works on
+  \hbraceup{180.6}{272.7}{511}{blu}
+  \node[nl,anchor=south] at (226.6,486) {\texttt{sum\_local[me]}};
+  % ... but coherence works on whole lines
+  \hbracedown{180.6}{561}{606}{blu}
+  \node[nl,anchor=north] at (370.8,632) {cache line (64 bytes)};
+\end{tikzpicture}
+\end{document}

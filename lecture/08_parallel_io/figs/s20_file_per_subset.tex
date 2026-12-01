@@ -1,0 +1,17 @@
+% File access pattern file-per-subset: ranks are grouped (e.g. per node), and
+% one rank per group writes the group's data into the group's file.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\input{_access.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \accessfiles{0/File0,0/,1/File1,1/,2/File2,2/}
+  \accessranks
+  \foreach \k in {0,2,4}{%
+    \pgfmathtruncatemacro{\n}{\k+1}
+    \draw[iowire,line width=1.0pt] (rank\k.south) -- (rank\n.north);
+    \accesswire{\k}}
+  \accessframe
+\end{tikzpicture}
+\end{document}

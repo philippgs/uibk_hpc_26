@@ -1,0 +1,61 @@
+% Divergent execution: the warps step through the code in lock step, one
+% instruction stream at a time (t = 0 ... 3). Threads for which a condition
+% is false still go along and compute, but their results are thrown away
+% (red). The rows of warps are level with the code line they execute.
+%
+% As in the original, at t = 3 every thread of the second warp but the first
+% is discarded -- i.e. the data ends shortly after i = 32 (cf. "You requested
+% 33 threads?" on slide 11), not at i = 63.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_gpu.tex}
+\input{_colors.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    code/.style={text=onfill,font=\ttfamily\large,anchor=west,inner sep=0pt},
+    tlab/.style={text=fg,font=\sffamily\normalsize,anchor=east},
+    tarr/.style={->,line width=1.6pt,>={Stealth[round,length=6pt,width=6.5pt]}}]
+  \colorlet{steel}{uibknavy!45!onfill}
+  \colorlet{comment}{onfill!55!uibknavy}
+
+  % ------------------------------------------------------------------ code
+  \fill[uibknavy] (0,0) rectangle (8.9,-5.04);
+  \def\ly#1{-0.52-(#1-1)*0.8}
+  \node[code] at (0.25,{\ly{1}}) {\textcolor{uibkorange}{if}(i > 0) \{};
+  \node[code] at (0.25,{\ly{2}}) {\textcolor{comment}{ // left boundary condition}};
+  \node[code] at (0.25,{\ly{3}}) {\}};
+  \node[code] at (0.25,{\ly{4}}) {\textcolor{uibkorange}{if} (i < size-1) \{};
+  \node[code] at (0.25,{\ly{5}}) {\textcolor{comment}{ // right boundary condition}};
+  \node[code] at (0.25,{\ly{6}}) {\}};
+
+  % ------------------------------------------- warps, one row per time step
+  % \warprow{line}{fill}{ink}{arrows of warp 1}{arrows of warp 2}
+  %   an arrow list holds one letter per shown thread: k kept, d discarded
+  \newcommand{\warprow}[5]{%
+    \foreach \x/\arr in {9.90/{#4},14.92/{#5}}{%
+      \filldraw[fill=#2,draw=#2!80!black,line width=0.4pt]
+        (\x,{\ly{#1}+0.34}) rectangle ++(4.90,-0.68);
+      \foreach \a [count=\k from 0] in \arr{%
+        \ifthenelse{\equal{\a}{d}}{\def\ac{warnred}}{\def\ac{#3}}%
+        \draw[thr,draw=\ac,line width=1.0pt] ({\x+0.16+\k*0.11},{\ly{#1}+0.26}) -- ++(0,-0.52);}
+      \node[text=#3,font=\sffamily\large] at ({\x+2.95},{\ly{#1}}) {32 Threads};}}
+
+  \warprow{1}{uibkorange}{inkdark}{k,k,k,k,k,k,k,k}{k,k,k,k,k,k,k,k}
+  \warprow{2}{uibkgreen}{inkdark}{d,k,k,k,k,k,k,k}{k,k,k,k,k,k,k,k}
+  \warprow{4}{steel}{inkdark}{k,k,k,k,k,k,k,k}{k,k,k,k,k,k,k,k}
+  \warprow{5}{uibknavy}{onfill}{k,k,k,k,k,k,k,k}{k,d,d,d,d,d,d,d}
+  % the navy row needs an edge on the black slide
+  \foreach \x in {9.90,14.92}{\draw[draw=blu,line width=0.5pt]
+    (\x,{\ly{5}+0.34}) rectangle ++(4.90,-0.68);}
+
+  \node[text=fg,font=\sffamily\normalsize,anchor=south west] at (9.90,0.30)  {i=0};
+  \node[text=fg,font=\sffamily\normalsize,anchor=south east] at (14.80,0.30) {i=31};
+  \node[text=fg,font=\sffamily\normalsize,anchor=south west] at (14.92,0.30) {i=32};
+  \node[text=fg,font=\sffamily\normalsize,anchor=south east] at (19.82,0.30) {i=63};
+
+  % ------------------------------------------------ time steps -> code line
+  \foreach \t/\l/\col in {0/1/accent,1/2/uibkgreen,2/4/steel,3/5/blu}{%
+    \draw[tarr,draw=\col] (-1.25,{\ly{\l}}) -- (-0.08,{\ly{\l}});
+    \node[tlab] at (-1.35,{\ly{\l}}) {t=\t};}
+\end{tikzpicture}
+\end{document}

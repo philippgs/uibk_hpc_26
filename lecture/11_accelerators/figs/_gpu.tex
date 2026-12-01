@@ -1,0 +1,107 @@
+% Shared building blocks for the hardware and thread figures of this deck.
+% Not a figure itself -- tools/build_figs.py skips names starting with "_".
+%
+% The CPU and GPU block diagrams use the hardware styles of the shared
+% preamble (container / chip / link / wire, as in lecture 01): orange
+% containers (CPU, Core, GPU, SM) around navy component boxes. The GPU of
+% slide 9 reappears on slide 11, so it is written once here.
+%
+% Labels are \small rather than lecture 01's \tiny: these figures are shown
+% at about 1.3x, which puts the box labels at ~16 px on the slide.
+
+\tikzset{
+  hw/.style    ={chip,font=\sffamily\small,inner sep=1pt,
+                 minimum height=5.6mm},
+  hwlab/.style ={text=inkdark,font=\sffamily\small,anchor=south west,
+                 inner sep=1.5pt},
+  hwup/.style  ={->,draw=uibknavy,line width=0.8pt,
+                 >={Stealth[round,length=3.2pt,width=3.4pt]}},
+  % a thread: a thin downward arrow
+  thr/.style   ={->,line width=0.55pt,
+                 >={Stealth[round,length=3.2pt,width=3.0pt]}},
+}
+
+% ---------------------------------------------------------------------------
+% \threads{(x,y)}{n}{dx}{len}{colour}
+%   n threads side by side, the first one at (x,y), running down by len.
+% ---------------------------------------------------------------------------
+\newcommand{\threads}[5]{%
+  \begin{scope}[shift={#1}]
+    \foreach \i in {1,...,#2}{%
+      \draw[thr,draw=#5] ({(\i-1)*#3},0) -- ++(0,-#4);}
+  \end{scope}}
+
+% ---------------------------------------------------------------------------
+% GPU geometry: an SM holds an F/D and an L1 box next to 2 x 8 A/F units.
+% ---------------------------------------------------------------------------
+\newcommand{\afw}{0.66}    % A/F box width
+\newcommand{\afh}{0.56}    % A/F box height (one row)
+\newcommand{\afgap}{0.09}  % gap between boxes
+\newcommand{\fdw}{1.36}    % F/D and L1 box width
+\newcommand{\smw}{7.60}    % SM width  = 0.12 + fdw + 8 (gap + afw) + 0.12
+\newcommand{\smh}{1.80}    % SM height = 2 rows + label line
+\newcommand{\gpuw}{7.90}   % GPU width = smw + 2 * 0.15
+\newcommand{\gpuh}{5.60}   % GPU height
+
+% \gpusm{(x,y)} -- one streaming multiprocessor, bottom left at (x,y)
+\newcommand{\gpusm}[1]{%
+  \begin{scope}[shift={#1}]
+    \node[container,minimum width=\smw cm,minimum height=\smh cm,
+          anchor=south west] at (0,0) {};
+    \foreach \r/\lab in {0/{L1 Cache},1/{F/D}}{%
+      \node[hw,minimum width=\fdw cm,minimum height=\afh cm,anchor=south west]
+        at (0.12,{0.46+\r*(\afh+\afgap)}) {\lab};
+      \foreach \c in {0,...,7}{%
+        \node[hw,minimum width=\afw cm,minimum height=\afh cm,anchor=south west]
+          at ({0.12+\fdw+\afgap+\c*(\afw+\afgap)},{0.46+\r*(\afh+\afgap)}) {A/F};}}
+    \node[hwlab] at (0.06,0.02) {Streaming Multiprocessor (SM)};
+  \end{scope}}
+
+% \drawgpu{(x,y)} -- two SMs over a shared L2, bottom left at (x,y);
+% defines the node (gpu) for arrows to attach to.
+\newcommand{\drawgpu}[1]{%
+  \begin{scope}[shift={#1}]
+    \node[container,minimum width=\gpuw cm,minimum height=\gpuh cm,
+          anchor=south west] (gpu) at (0,0) {};
+    \gpusm{(0.15,3.68)}
+    \gpusm{(0.15,1.78)}
+    \node[hw,minimum width={\gpuw cm-0.5cm},minimum height=8mm,anchor=south west]
+      at (0.25,0.78) {L2 Cache};
+    \node[hwlab,font=\sffamily\normalsize] at (0.12,0.08) {GPU};
+  \end{scope}}
+
+% ---------------------------------------------------------------------------
+% CPU: two cores (ALU/FPU, two F/D = hardware threads, L1) over an L2/L3.
+% ---------------------------------------------------------------------------
+\newcommand{\corew}{1.86}
+\newcommand{\coreh}{3.30}
+
+% \cpucore{(x,y)} -- one core, bottom left at (x,y)
+\newcommand{\cpucore}[1]{%
+  \begin{scope}[shift={#1}]
+    \node[container,minimum width=\corew cm,minimum height=\coreh cm,
+          anchor=south west] at (0,0) {};
+    \node[hw,minimum width=15.6mm] (alu) at (0.93,2.88) {ALU/FPU};
+    \node[hw,minimum width=6.8mm]  (fd1) at (0.50,1.90) {F/D};
+    \node[hw,minimum width=6.8mm]  (fd2) at (1.36,1.90) {F/D};
+    \node[hw,minimum width=15.6mm] (l1)  at (0.93,0.92) {L1 Cache};
+    % L1 feeds both hardware threads, which share the execution units
+    \draw[hwup] (l1.north) -- ++(0,0.17) -| (fd1.south);
+    \draw[hwup] (l1.north) -- ++(0,0.17) -| (fd2.south);
+    \draw[hwup] (fd1.north) |- ($(alu.south)+(0,-0.17)$) -- (alu.south);
+    \draw[hwup] (fd2.north) |- ($(alu.south)+(0,-0.17)$) -- (alu.south);
+    \node[hwlab] at (0.04,0.02) {Core};
+  \end{scope}}
+
+% \drawcpu{(x,y)} -- the CPU of slide 9, as tall as the GPU; node (cpu)
+\newcommand{\drawcpu}[1]{%
+  \begin{scope}[shift={#1}]
+    \node[container,minimum width=4.12cm,minimum height=\gpuh cm,
+          anchor=south west] (cpu) at (0,0) {};
+    \cpucore{(0.15,2.15)}
+    \cpucore{(2.11,2.15)}
+    \node[hw,minimum width=34mm,minimum height=9mm] (l23) at (2.06,1.15) {L2/L3 Cache};
+    \draw[hwup] (l23.north) -- ++(0,0.25) -| (1.08,2.15);
+    \draw[hwup] (l23.north) -- ++(0,0.25) -| (3.04,2.15);
+    \node[hwlab,font=\sffamily\normalsize] at (0.10,0.08) {CPU};
+  \end{scope}}

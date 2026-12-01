@@ -1,0 +1,20 @@
+% A triangular iteration space (the inner loop runs to i): the work per index
+% i grows linearly, so equal shares of the work are strips of decreasing
+% width, here split at sqrt(1/4), sqrt(2/4) and sqrt(3/4) of the side.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_decomp.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\a{5}   % side of the iteration space
+  \foreach \k in {0,...,3}{%
+    \pgfmathsetmacro{\xa}{\a*sqrt(\k/4)}
+    \pgfmathsetmacro{\xb}{\a*sqrt((\k+1)/4)}
+    \fill[rk\k] (\xa,0) -- (\xb,0) -- (\xb,\xb) -- (\xa,\xa) -- cycle;}
+  \foreach \k in {1,2,3}{%
+    \pgfmathsetmacro{\xa}{\a*sqrt(\k/4)}
+    \draw[draw=uibknavy,line width=1.6pt] (\xa,0) -- (\xa,\xa);}
+  \draw[draw=blu,line width=1.6pt] (0,0) -- (\a,\a);
+  \draw[draw=blu,line width=1.6pt] (0,0) rectangle (\a,\a);
+\end{tikzpicture}
+\end{document}

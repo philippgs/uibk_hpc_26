@@ -68,6 +68,16 @@ class Theme(object):
         plt.rcParams.update(extra)
         return self
 
+    def style_axes(self, ax, grid="y"):
+        """The house style for a chart's axes: no top/right spine, light
+        gridlines (along `grid`: "y", "x", "both" or None) behind the data."""
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        if grid:
+            ax.grid(axis=grid, color=self.grid, linewidth=0.8)
+        ax.set_axisbelow(True)
+        return ax
+
 
 def save_aligned(charts, pad=0.1):
     """Save several charts so that they line up when shown in turn -- the

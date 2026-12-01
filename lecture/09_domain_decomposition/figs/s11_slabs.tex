@@ -1,0 +1,12 @@
+% 3D heat stencil decomposed into slabs: every rank owns whole layers and
+% exchanges a full L x L face with each of its two neighbours.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_cube.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \renewcommand{\cbowner}{\k}
+  \cbcube
+  \cubeframe
+\end{tikzpicture}
+\end{document}

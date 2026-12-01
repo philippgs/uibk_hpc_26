@@ -1,0 +1,23 @@
+% The building blocks of an MPI file view: skip `displacement` bytes, then
+% tile the file with the filetype, which is made of etypes and selects the
+% part of the file this rank sees (orange).
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{mem.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    brlbl/.style={text=fg,font=\sffamily\scriptsize,anchor=north}]
+  \memstrip{(0,0)}{e/, e/, e/, o/, o/, e/, o/, o/, e/, o/, o/, e/}
+
+  % the filetype: two etypes, then a gap
+  \membrace{1.8}{3.6}{0.58}{File type}   % cells 3..5 (\memw = 0.6)
+  % the displacement: skipped from the start of the file
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},draw=blu,line width=0.7pt]
+    (0,-0.10) -- ({3*\memw},-0.10);
+  \node[brlbl] at ({1.5*\memw},-0.28) {displacement};
+  % one etype
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},draw=blu,line width=0.7pt]
+    ({6*\memw},-0.10) -- ({7*\memw},-0.10);
+  \node[brlbl] at ({6.5*\memw},-0.28) {etype};
+\end{tikzpicture}
+\end{document}

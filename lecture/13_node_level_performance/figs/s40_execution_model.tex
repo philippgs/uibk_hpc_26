@@ -1,0 +1,47 @@
+% Slide 40: the general execution model of an accelerator -- copy the data
+% over, submit the kernel, wait for it, copy the results back. Same line
+% vocabulary as the one-sided communication figures of lecture 07.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_node.tex}
+\tikzset{
+  tl/.style  ={->,draw=blu,line width=1.4pt},                     % time axis
+  xfer/.style={->,draw=accent,line width=1.4pt},                  % data transfer
+  sync/.style={->,draw=blu,line width=1.4pt,dash pattern=on 6pt off 4pt},
+  call/.style={text=fg,font=\ttfamily,anchor=east},
+}
+\begin{document}
+\begin{tikzpicture}[px,shift={(-247,-223)}]
+  \node[nl] at (633,235) {CPU};
+  \node[nl] at (761,235) {Accelerator};
+  \draw[tl] (633,258) -- (633,610);
+  \draw[tl] (761,258) -- (761,610);
+  \node[nl] at (657,580) {t};
+  \node[nl] at (785,580) {t};
+
+  \draw[xfer] (633,292) -- (759,321);
+  \node[call] at (622,292) {copyDataToDevice(...)};
+  \draw[sync] (633,357) -- (759,390);
+  \node[call] (submit) at (622,357) {submitKernel(...)};
+  % the kernel runs on the accelerator
+  \draw[draw=blu,line width=0.6pt,pattern=north east lines,pattern color=blu]
+    (743,390) rectangle (779,443);
+  \draw[decorate,decoration={brace,amplitude=7pt},draw=blu,line width=1.1pt]
+    (795,390) -- (795,443);
+  \node[nl,anchor=west] at (812,416.5) {Kernel execution time};
+  \draw[sync] (761,443) -- (635,475);
+  \node[call] at (622,475) {synchronize(...)};
+  \draw[xfer] (761,510) -- (635,537);
+  \node[call] at (622,537) {copyDataFromDevice(...)};
+  % submitting is not free either
+  \draw[decorate,decoration={brace,amplitude=5pt},draw=blu,line width=1.1pt]
+    ($(submit.south west)+(-8,0)$) -- ($(submit.north west)+(-8,0)$);
+  \node[nl,anchor=east] at ($(submit.west)+(-22,0)$) {Kernel submission time};
+
+  % key
+  \draw[xfer] (940,605) -- (1030,605);
+  \node[nl,anchor=west] at (1045,605) {data transfer};
+  \draw[sync] (940,640) -- (1030,640);
+  \node[nl,anchor=west] at (1045,640) {synchronization};
+\end{tikzpicture}
+\end{document}

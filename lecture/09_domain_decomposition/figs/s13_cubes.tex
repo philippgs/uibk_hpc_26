@@ -1,0 +1,12 @@
+% 3D heat stencil decomposed into cubes: every rank owns a block and has up to
+% six neighbours.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_cube.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \renewcommand{\cbowner}{\i+\j+\k}
+  \cbcube
+  \cubeframe
+\end{tikzpicture}
+\end{document}

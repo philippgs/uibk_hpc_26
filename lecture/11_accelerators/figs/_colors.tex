@@ -1,0 +1,10 @@
+% Deck-local colours beyond the theme roles of shared/figs/preamble.tex.
+% Not a figure itself -- tools/build_figs.py skips names starting with "_".
+%
+% warnred marks something gone wrong: the "deprecated" stamp on slide 19 (drawn
+% by shared/figs/sycl.tex, which defines the same colour for decks without
+% this file) and the threads whose results are thrown away on slide 29. It is
+% only ever used as a fill or on a fill, or as a heavy stroke, so -- like the
+% orange and green fills -- it does not need to flip between the themes. (Same
+% red as the traffic light of lecture 00.)
+\definecolor{warnred}{HTML}{E53935}

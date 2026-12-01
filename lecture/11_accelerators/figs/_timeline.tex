@@ -1,0 +1,25 @@
+% Host/device timelines, shared by slide 14 (asynchronous execution) and
+% slide 25 (the SYCL queue). Not a figure itself -- tools/build_figs.py skips
+% names starting with "_".
+%
+% Time runs downwards on two axes, CPU at x = 0 and the accelerator at
+% x = #1; calls are written to the left of the CPU axis.
+
+\tikzset{
+  tlaxis/.style ={->,draw=blu,line width=1.6pt},
+  tlcall/.style ={text=fg,font=\ttfamily\large,anchor=east},
+  tlhead/.style ={text=fg,font=\sffamily\large},
+  tldata/.style ={->,draw=accent,line width=1.6pt},              % data copies
+  tlctrl/.style ={->,draw=blu,line width=1.6pt,
+                  dash pattern=on 6pt off 4pt},                  % control
+}
+
+% \hdtimelines{x of the accelerator axis}{length}
+\newcommand{\hdtimelines}[2]{%
+  \node[tlhead,anchor=south] at (0,0.10) {CPU};
+  \node[tlhead,anchor=south] at (#1,0.10) {Accelerator};
+  \draw[tlaxis] (0,0) -- (0,-#2);
+  \draw[tlaxis] (#1,0) -- (#1,-#2);
+  \node[text=fg,font=\ttfamily\normalsize] at (0.40,{-#2+0.55}) {t};
+  \node[text=fg,font=\ttfamily\normalsize] at ({#1+0.40},{-#2+0.55}) {t};
+}

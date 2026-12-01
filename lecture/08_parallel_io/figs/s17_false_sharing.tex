@@ -1,0 +1,29 @@
+% False sharing of a stripe: each rank writes its own 256 KB chunk, but all
+% chunks live in the same 2 MB stripe, so every write locks, reads and
+% rewrites the whole stripe. The red marks what each write drags along.
+\documentclass[dvisvgm,border=3pt]{standalone}
+\input{preamble.tex}
+\input{_io.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    note/.style={text=fg,font=\sffamily\small,align=left,anchor=west},
+    brc/.style={decorate,draw=fg,line width=0.9pt}]
+  \def\top{5.87}
+  % the stripe, and rank 0's chunk on top of it
+  \iocyl{0}{0}{1.14}{\top}{iored}
+  \iocyl{0}{4.96}{1.14}{0.91}{uibknavy}
+  % where the chunks of ranks 1 and 2 end
+  \foreach \y in {4.11,3.23}{%
+    \draw[draw=onfill,line width=0.6pt]
+      (-0.57,\y) arc[start angle=180,end angle=360,x radius=0.57,y radius=\cylry];}
+
+  \foreach \r/\y in {0/5.41,1/4.56,2/3.71}{%
+    \node[rankbox,minimum width=16mm,minimum height=7.5mm] at (-2.95,\y) {Rank \r};
+    \draw[->,draw=fg,line width=1.1pt] (-2.08,\y) -- (-0.66,\y);}
+
+  \draw[brc,decoration={brace,amplitude=5pt}] (1.85,\top) -- (1.85,4.90);
+  \node[note] at (2.15,5.38) {Single per-rank\\chunk of e.g.\ 256 KB};
+  \draw[brc,decoration={brace,amplitude=10pt}] (0.80,\top) -- (0.80,-0.10);
+  \node[note] at (1.30,2.90) {Single stripe on an\\OST, size e.g.\ 2 MB};
+\end{tikzpicture}
+\end{document}
