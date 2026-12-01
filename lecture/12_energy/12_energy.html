@@ -167,42 +167,186 @@ Philipp Gschwandtner
 <li>multi-objective optimization, workload co-scheduling, MPI slack optimization, etc.</li>
 </ul></li>
 </ul>
+<!-- updated from sustainability.pptx slide 8 -->
 </section>
-<section id="why-is-energy-consumption-relevant-in-hpc" class="slide level2">
-<h2>Why is energy consumption relevant in HPC?</h2>
+<section id="main-design-and-sustainability-concern-in-hpc-is-energy-but-why" class="slide level2">
+<h2>Main design and sustainability concern in HPC is energy – but why?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="font-size: 0.75em;">
+<ul>
+<li>Example: LineShine
+<ul>
+<li>currently the fastest supercomputer world-wide, located in Shenzhen, China</li>
+</ul></li>
+<li>Extreme computing and storage capacities
+<ul>
+<li>13 million cores (LX2 304C 1.55GHz)</li>
+<li>13 petabytes of main memory (1.4 HBM + 11.6 DDR5)</li>
+<li>650 petabytes of storage</li>
+<li>measured performance of over 2 exaflops<br>
+(&gt; 2 x 10<sup>18</sup> arithmetic operations per second)<br>
+(2,000,000,000,000,000,000)</li>
+</ul></li>
+<li>High electrical and thermal operating requirements
+<ul>
+<li>42 megawatts of power
+<ul>
+<li>367 GWh or 110 million € per year (at 0.30 € / kWh)</li>
+</ul></li>
+<li>the <strong>main limiting design factor</strong> when building supercomputers</li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<p><img data-src="img/sust08_lineshine.jpg" style="width:100.0%"></p>
+</div></div>
+<!-- updated from sustainability.pptx slide 9 -->
+</section>
+<section id="how-much-is-42-megawatts" class="slide level2">
+<h2>How much is 42 megawatts?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <ul>
-<li>Current No.&nbsp;1 in Top500: El Capitan
-<ul>
-<li>30 MW of power</li>
-<li>But how much is that?</li>
-</ul></li>
-<li>78% Aurora supercomputer (No.&nbsp;3 world-wide)</li>
-<li>41% of Innsbruck</li>
-<li>9x University of Innsbruck</li>
-<li>4,5x University of Vienna</li>
+<li>100% LineShine supercomputer</li>
+<li>109% Aurora supercomputer (No.&nbsp;4 world-wide)</li>
+<li>58% of Innsbruck</li>
+<li>13x University of Innsbruck</li>
+<li>6.4x University of Vienna</li>
 </ul>
 </div><div class="column" style="width:50%;">
-<p><img data-src="figs/out/s03_power.svg" style="width:100.0%"></p>
+<p><img data-src="figs/out/sust09_power.svg" style="width:100.0%"></p>
 </div></div>
+<!-- new from sustainability.pptx slide 10 -->
+</section>
+<section id="how-does-lineshine-compare-to-modern-ai-data-centers" class="slide level2 center-figs">
+<h2>How does LineShine compare to modern AI data centers?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust10_ai_datacentres.svg" class="quarto-figure quarto-figure-center" height="470"></p>
+</figure>
+</div>
+<!-- new from sustainability.pptx slide 11 -->
+</section>
+<section id="evaluating-modern-llms-energy-vs.-release-date" class="slide level2 center-figs">
+<h2>Evaluating modern LLMs: Energy vs.&nbsp;release date</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust11_llm_release.svg" class="quarto-figure quarto-figure-center" height="455"></p>
+</figure>
+</div>
+
+<!-- new from sustainability.pptx slide 12 -->
+<aside><div>
+<p>Data: CLEER dashboard: <a href="https://cleerdash.sustainableaigroup.com/" class="uri">https://cleerdash.sustainableaigroup.com/</a></p>
+</div></aside></section>
+<section id="evaluating-modern-llms-energy-vs.-performance" class="slide level2 center-figs">
+<h2>Evaluating modern LLMs: Energy vs.&nbsp;performance</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust12_llm_performance.svg" class="quarto-figure quarto-figure-center" height="455"></p>
+</figure>
+</div>
+
+<!-- new from sustainability.pptx slide 13 -->
+<aside><div>
+<p>Data: CLEER dashboard: <a href="https://cleerdash.sustainableaigroup.com/" class="uri">https://cleerdash.sustainableaigroup.com/</a></p>
+</div></aside></section>
+<section id="data-centres-and-the-worlds-electricity" class="slide level2 center-figs">
+<h2>Data centres and the world’s electricity</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust13_world_datacentres.svg" class="quarto-figure quarto-figure-center" height="440"></p>
+</figure>
+</div>
+
+<!-- new from sustainability.pptx slide 14 -->
+<aside><div>
+<p>Sources: IEA, Key Questions on Energy and AI (2026): 2025 and 2030 values, AI split, shares; IEA, Energy and AI (2025): 2035 base case (≈1,200 TWh) and scenario range (700–1,700 TWh). 2020 value as reported by Our World in Data from IEA (2026). Excludes cryptocurrency mining.</p>
+</div></aside></section>
+<section id="usa-data-centres-share-of-electricity" class="slide level2 center-figs">
+<h2>USA: data centres’ share of electricity</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust14_us_share.svg" class="quarto-figure quarto-figure-center" height="440"></p>
+</figure>
+</div>
+
+<!-- new from sustainability.pptx slide 15 -->
+<aside><div>
+<p>Sources: Lawrence Berkeley National Laboratory, 2024 United States Data Center Energy Usage Report (2018, 2023, 2028 range); EPRI, Powering Intelligence: Updated Scenarios of U.S. Data Center Electricity Use (2026) (2030 range).</p>
+</div></aside></section>
+<section id="hot-spots-ireland-and-virginia" class="slide level2 center-figs">
+<h2>Hot spots: Ireland and Virginia</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust15_hotspots.svg" class="quarto-figure quarto-figure-center" height="440"></p>
+</figure>
+</div>
+
+<!-- new from sustainability.pptx slide 16 -->
+<aside><div>
+<p>Sources: Ireland: Central Statistics Office, Data Centres Metered Electricity Consumption (2015–2025); EirGrid forecasts (2025 adequacy assessment; 2026 statement), which include other new large energy users. Virginia: EPRI, Powering Intelligence (2024: 2023 value; 2026 update: 2030 range).</p>
+</div></aside></section>
+<section id="comparison-to-classic-search" class="slide level2 center-figs">
+<h2>Comparison to classic search</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/sust16_search.svg" class="quarto-figure quarto-figure-center" height="470"></p>
+</figure>
+</div>
 </section>
 <section id="power-consumption-projected-to-1-exaflop" class="slide level2 center-figs">
 <h2>Power consumption projected to 1 exaflop</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="img/s04_exaflop_projection.png" class="fig-card quarto-figure quarto-figure-center" height="420"></p>
+<p><img data-src="figs/out/s04_exaflop_projection.svg" class="quarto-figure quarto-figure-center" height="470"></p>
 </figure>
 </div>
 
+<!-- new from sustainability.pptx slide 20 -->
 <aside><div>
-<p><a href="https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/" class="uri">https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/</a></p>
+<p>Data: <a href="https://www.top500.org">TOP500 and Green500 lists</a>, June 2013 onwards for the Green500; after a figure in <a href="https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/">HPCwire, July 2021</a></p>
 </div></aside></section>
-<section id="top500-green500" class="slide level2 center-figs">
-<h2>TOP500 &amp; Green500</h2>
-<div class="fig-row">
-<p><img data-src="img/s05_top500.png" class="fig-card" height="430"> <img data-src="img/s05_green500.png" class="fig-card" height="430"></p>
+<section id="power-consumption-of-supermuc-lrz-in-garching-germany" class="slide level2 center-figs">
+<h2>Power consumption of SuperMUC @ LRZ in Garching, Germany</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="img/sust20_supermuc_power.png" class="fig-card quarto-figure quarto-figure-center" height="440"></p>
+</figure>
 </div>
+<!-- updated from sustainability.pptx slide 17 -->
+</section>
+<section id="top500-list" class="slide level2">
+<h2>TOP500 List</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div style="font-size: 0.8em;">
+<ul>
+<li>List of the fastest supercomputers world-wide
+<ul>
+<li>released twice every year</li>
+<li>high performance linpack (HPL) benchmarking (linear algebra stress-testing)</li>
+<li>very interesting analyses and statistics around supercomputing and HPC</li>
+<li><a href="https://www.top500.org/">https://www.top500.org</a></li>
+</ul></li>
+<li>Currently November 2026 edition
+<ul>
+<li>Power consumption reported for many (but not all!) systems</li>
+</ul></li>
+<li>Also: Green500
+<ul>
+<li>Performance-per-energy ranking</li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column" style="width:52%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="img/sust17_top500.png" class="fig-card quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div></div>
 </section>
 <section id="why-are-we-using-accelerators" class="slide level2">
 <h2>Why are we using accelerators?</h2>
@@ -223,10 +367,17 @@ Philipp Gschwandtner
 <p><img data-src="figs/out/s06_efficiency.svg" style="width:100.0%"></p>
 </div></div>
 </section>
-<section id="power-efficiency-of-all-top-500-systems" class="slide level2 center-figs">
-<h2>Power Efficiency of all Top 500 Systems</h2>
+<section id="power-efficiency-of-all-top-500-systems-november-2026" class="slide level2 center-figs">
+<h2>Power Efficiency of all Top 500 Systems (November 2026)</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/s07_accelerators.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
 
-<img data-src="figs/out/s07_accelerators.svg" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<aside><div>
+<p>Data: <a href="https://top500.org/lists/green500/list/2026/11/">Green500, November 2026</a> (all TOP500 systems that report their power); number of systems in parentheses</p>
+</div></aside></section>
 <section id="market-share" class="slide level2">
 <h2>Market share</h2>
 <div class="columns">
@@ -344,7 +495,7 @@ Philipp Gschwandtner
 </ul></li>
 <li>Efficiency measured via e.g.&nbsp;PUE – <u>P</u>ower <u>U</u>sage <u>E</u>ffectiveness
 <ul>
-<li>Ratio of power required by supercomputer vs.&nbsp;power for its entire facility</li>
+<li>Ratio of power required entire facility vs.&nbsp;power for its supercomputer</li>
 <li>E.g. SuperMUC-NG @ LRZ: PUE of 1.08</li>
 <li>10-20 years ago: PUEs as high as 2-3
 <ul>
@@ -411,8 +562,8 @@ Philipp Gschwandtner
 <ul>
 <li>Hardware instrumentation
 <ul>
-<li>in-bound: data available directly at compute resource (e.g.&nbsp;on- or off-core register)</li>
-<li>out-of-bound: data available externally (e.g.&nbsp;via network interface)
+<li>in-band: data available directly at compute resource (e.g.&nbsp;on- or off-core register)</li>
+<li>out-of-band: data available externally (e.g.&nbsp;via network interface)
 <ul>
 <li>Provided by vendor or self-made</li>
 <li>Alternatively: wall socket measurements</li>
@@ -433,8 +584,8 @@ Philipp Gschwandtner
 </div>
 </div></div>
 </section>
-<section id="out-of-bound-examples" class="slide level2 center-figs">
-<h2>Out-of-bound examples</h2>
+<section id="out-of-band-examples" class="slide level2 center-figs">
+<h2>out-of-band examples</h2>
 <div class="columns">
 <div class="column" style="width:40%;">
 <div style="text-align: center;">
@@ -454,7 +605,7 @@ Philipp Gschwandtner
 <h2>Intel RAPL – Running Average Power Limit</h2>
 <div style="font-size: 0.8em;">
 <ul>
-<li>In-bound hardware method for monitoring and controlling power and energy
+<li>in-band hardware method for monitoring and controlling power and energy
 <ul>
 <li>Available since Sandy Bridge (~2011)</li>
 <li>Underlying model or measurement method depends on CPU microarchitecture</li>
@@ -538,11 +689,11 @@ Philipp Gschwandtner
 <li>Doesn’t really mean “compatible”, RAPL is used as a deonym here</li>
 <li>Just means there is a user-accessible interface for getting power or energy data</li>
 </ul></li>
-<li>In-bound: AMD CPUs (RAPL/APM), Apple M (?), etc.</li>
-<li>Out-of-bound: Nvidia (?), AMD GPUs (?), IBM (Amester), Sun (?), etc.</li>
+<li>in-band: AMD CPUs (RAPL/APM), Apple M (?), etc.</li>
+<li>out-of-band: Nvidia (?), AMD GPUs (?), IBM (Amester), Sun (?), etc.</li>
 <li>Third-party: PowerMon, PowerPack, PowerInsight, etc.
 <ul>
-<li>Always out-of-bound</li>
+<li>Always out-of-band</li>
 </ul></li>
 </ul>
 </section>
@@ -572,35 +723,39 @@ Philipp Gschwandtner
 <section id="avx-turbo-frequencies-intel-xeon-8174" class="slide level2 center-figs">
 <h2>AVX Turbo Frequencies (Intel Xeon 8174)</h2>
 
+<!-- updated from sustainability.pptx slide 18 -->
 <img data-src="figs/out/s26_avx_turbo.svg" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="green500-measurement-methodology" class="slide level2">
 <h2>Green500 measurement methodology</h2>
-<div style="font-size: 0.75em;">
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="font-size: 0.7em;">
 <ul>
-<li>33 pages of definitions: measurement devices, topology, workload requirements, averaging, etc.
-<ul>
-<li><a href="https://www.top500.org/static/media/uploads/methodology-2.0rc1.pdf" class="uri">https://www.top500.org/static/media/uploads/methodology-2.0rc1.pdf</a></li>
-</ul></li>
+<li>33 pages of definitions: measurement devices, topology, workload requirements, averaging, etc.</li>
 <li>Level 1 requires to measure
 <ul>
 <li>The entire “core” phase ≥1 minute, compute-nodes + measure or estimate network interconnect</li>
-<li>Power and take the average</li>
-<li>At least <code>std::max({2 kW, 10% of the system, 15 nodes})</code></li>
+<li>Power and take the average, at least <code>std::max({2 kW, 10% of the system, 15 nodes})</code></li>
 </ul></li>
 <li>Level 2
 <ul>
 <li>Level 1 + average power of full run, intermediate measurements (at least 10 averages in core phase)</li>
-<li>Compute-node subsystem + measure or estimate all other subsystems</li>
-<li>At least <code>std::max({10 kW, 12% of the system, 15 nodes})</code></li>
+<li>Compute-node subsystem + measure or estimate all other subsystems, at least <code>std::max({10 kW, 12% of the system, 15 nodes})</code></li>
 </ul></li>
 <li>Level 3
 <ul>
 <li>Level 2 but measure energy and compute average power consumption</li>
-<li>Energy measurement resolution: 120 Hz for DC, 5 kHz for AC</li>
-<li>Entire system (all components, all nodes, no extrapolations!)</li>
+<li>Energy measurement resolution: 120 Hz for DC, 5 kHz for AC, entire system (all components, all nodes, no extrapolations!)</li>
 </ul></li>
 </ul>
 </div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="img/sust18_green500.png" class="fig-card quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div></div>
 </section>
 <section id="issues" class="slide level2">
 <h2>Issues</h2>
@@ -616,7 +771,7 @@ Philipp Gschwandtner
 </ul></li>
 <li>GPUs can draw up to 75 watts via PCIe, rest via ATX power connectors
 <ul>
-<li>If no in-bound measurement available, you need PCIe riser cards</li>
+<li>If no in-band measurement available, you need PCIe riser cards</li>
 </ul></li>
 </ul></li>
 <li>Temporal resolution and accuracy
@@ -630,7 +785,7 @@ Philipp Gschwandtner
 <li>External conditions
 <ul>
 <li>Temperature</li>
-<li>Measurement perturbation (often caused by high-frequency in-bound measurements)</li>
+<li>Measurement perturbation (often caused by high-frequency in-band measurements)</li>
 </ul></li>
 </ul>
 </div>
@@ -638,8 +793,8 @@ Philipp Gschwandtner
 <p><img data-src="img/s28_pcie_riser.jpg" style="width:100.0%"></p>
 </div></div>
 </section>
-<section id="in-bound-measurement-perturbation-on-a-i7-2600k-rapl" class="slide level2 center-figs">
-<h2>In-bound measurement perturbation on a i7-2600k (RAPL)</h2>
+<section id="in-band-measurement-perturbation-on-an-i7-2600k-rapl" class="slide level2 center-figs">
+<h2>in-band measurement perturbation on an i7-2600k (RAPL)</h2>
 <div class="fig-row">
 <p><img data-src="img/s29_rapl_smoothed.png" class="fig-card" height="380"> <img data-src="img/s29_rapl_raw.png" class="fig-card" height="380"></p>
 </div>
@@ -764,7 +919,7 @@ Philipp Gschwandtner
 <li>Several unreliable ones at near-threshold voltage (under the same power envelope!)</li>
 <li>Switch cores depending on state of computation</li>
 </ul></li>
-<li>Investigate effects of bit flips in floating point data for converging algorithms (e.g.&nbsp;jacobi)</li>
+<li>Investigate effects of bit flips in floating point data for converging algorithms (e.g.&nbsp;Jacobi)</li>
 </ul>
 </div>
 </div><div class="column" style="width:52%;">
@@ -789,7 +944,7 @@ Philipp Gschwandtner
 <li>Speedup through parallelism results in energy savings</li>
 </ul></li>
 </ul></li>
-<li>Investigate effects of bit flips in floating point data for converging algorithms (e.g.&nbsp;jacobi)</li>
+<li>Investigate effects of bit flips in floating point data for converging algorithms (e.g.&nbsp;Jacobi)</li>
 </ul>
 </div>
 </div><div class="column" style="width:52%;">
@@ -935,7 +1090,7 @@ Philipp Gschwandtner
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>Energy is a hot topic in HPC</li>
+<li>Energy is a hot topic in HPC 😏</li>
 <li>Instrumentation and measurements got a lot easier over the past decade
 <ul>
 <li>Availability not an issue these days</li>
@@ -951,13 +1106,14 @@ Philipp Gschwandtner
 <h2>Image sources</h2>
 <ul>
 <li><strong>Voltech PM1000:</strong> <a href="https://www.voltech.com/media/8d8595acca6d01f/pm1000-user-manual-v14.pdf" class="uri">https://www.voltech.com/media/8d8595acca6d01f/pm1000-user-manual-v14.pdf</a></li>
-<li><strong>Shunt transistor:</strong> <a href="https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope" class="uri">https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope</a></li>
+<li><strong>Shunt resistor:</strong> <a href="https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope" class="uri">https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope</a></li>
 <li><strong>PowerMon:</strong> <a href="https://ieeexplore.ieee.org/abstract/document/5453824?casa_token=Ax4_mcUUF0IAAAAA:YFY5X2H6aCU2pMDs5gwvMqbvA28huJePfLkRDveibf6d1TKkKmvqXfgCVtyVz1nZCp_z8-mIT9U" class="uri">https://ieeexplore.ieee.org/abstract/document/5453824?casa_token=Ax4_mcUUF0IAAAAA:YFY5X2H6aCU2pMDs5gwvMqbvA28huJePfLkRDveibf6d1TKkKmvqXfgCVtyVz1nZCp_z8-mIT9U</a></li>
 <li><strong>PowerSensor 2:</strong> <a href="https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8366941&amp;casa_token=T70QZiDS9F4AAAAA:O02oYwOTJXaLIRj8as2ZAGQSmYUDeigrjd5Mt-sAIGfegoz0NlH25rfXL1gsEM8mmM6WYtr6DdE" class="uri">https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8366941&amp;casa_token=T70QZiDS9F4AAAAA:O02oYwOTJXaLIRj8as2ZAGQSmYUDeigrjd5Mt-sAIGfegoz0NlH25rfXL1gsEM8mmM6WYtr6DdE</a></li>
 <li><strong>PCIe riser:</strong> <a href="https://www.igorslab.de/en/power-recording-graphics-card-power-supply-interaction-measurement/3/" class="uri">https://www.igorslab.de/en/power-recording-graphics-card-power-supply-interaction-measurement/3/</a></li>
-<li><strong>Supermuc-NGn nodes:</strong> <a href="https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F" class="uri">https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F</a></li>
-<li><strong>Intel Architecture Day Slide:</strong> <a href="https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf" class="uri">https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf</a></li>
-<li><strong>Alder Lake Die Shots:</strong> <a href="https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/" class="uri">https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/</a></li>
+<li><strong>Supermuc-NG nodes:</strong> <a href="https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F" class="uri">https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F</a></li>
+<li><strong>SuperMUC power consumption:</strong> <a href="https://centaur.reading.ac.uk/83359/1/out.pdf" class="uri">https://centaur.reading.ac.uk/83359/1/out.pdf</a></li>
+<li><strong>TOP500 list (November 2026):</strong> <a href="https://www.top500.org" class="uri">https://www.top500.org</a></li>
+<li><strong>Green500 list:</strong> <a href="https://www.top500.org/lists/green500/" class="uri">https://www.top500.org/lists/green500/</a></li>
 </ul>
 </section>
 </section>

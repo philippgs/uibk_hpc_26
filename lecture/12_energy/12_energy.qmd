@@ -20,37 +20,137 @@ format:
 - consequences & applications
   - multi-objective optimization, workload co-scheduling, MPI slack optimization, etc.
 
-## Why is energy consumption relevant in HPC?
+<!-- updated from sustainability.pptx slide 8 -->
+## Main design and sustainability concern in HPC is energy – but why?
 
 :::: {.columns}
 ::: {.column width="50%"}
-- Current No. 1 in Top500: El Capitan
-  - 30 MW of power
-  - But how much is that?
-- 78% Aurora supercomputer (No. 3 world-wide)
-- 41% of Innsbruck
-- 9x University of Innsbruck
-- 4,5x University of Vienna
+::: {style="font-size: 0.75em;"}
+- Example: LineShine
+  - currently the fastest supercomputer world-wide, located in Shenzhen, China
+- Extreme computing and storage capacities
+  - 13 million cores (LX2 304C 1.55GHz)
+  - 13 petabytes of main memory (1.4 HBM + 11.6 DDR5)
+  - 650 petabytes of storage
+  - measured performance of over 2 exaflops\
+    (\> 2 x 10^18^ arithmetic operations per second)\
+    (2,000,000,000,000,000,000)
+- High electrical and thermal operating requirements
+  - 42 megawatts of power
+    - 367 GWh or 110 million € per year (at 0.30 € / kWh)
+  - the **main limiting design factor** when building supercomputers
+:::
 :::
 ::: {.column width="50%"}
-![](figs/out/s03_power.svg){width="100%"}
+![](img/sust08_lineshine.jpg){width="100%"}
 :::
 ::::
 
-## Power consumption projected to 1 exaflop {.center-figs}
+<!-- updated from sustainability.pptx slide 9 -->
+## How much is 42 megawatts?
 
-![](img/s04_exaflop_projection.png){.fig-card fig-align="center" height="420"}
+:::: {.columns}
+::: {.column width="50%"}
+- 100% LineShine supercomputer
+- 109% Aurora supercomputer (No. 4 world-wide)
+- 58% of Innsbruck
+- 13x University of Innsbruck
+- 6.4x University of Vienna
+:::
+::: {.column width="50%"}
+![](figs/out/sust09_power.svg){width="100%"}
+:::
+::::
+
+<!-- new from sustainability.pptx slide 10 -->
+## How does LineShine compare to modern AI data centers? {.center-figs}
+
+![](figs/out/sust10_ai_datacentres.svg){fig-align="center" height="470"}
+
+<!-- new from sustainability.pptx slide 11 -->
+## Evaluating modern LLMs: Energy vs. release date {.center-figs}
+
+![](figs/out/sust11_llm_release.svg){fig-align="center" height="455"}
 
 ::: {.aside}
-<https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/>
+Data: CLEER dashboard: <https://cleerdash.sustainableaigroup.com/>
 :::
 
-## TOP500 & Green500 {.center-figs}
+<!-- new from sustainability.pptx slide 12 -->
+## Evaluating modern LLMs: Energy vs. performance {.center-figs}
 
-::: {.fig-row}
-![](img/s05_top500.png){.fig-card height="430"}
-![](img/s05_green500.png){.fig-card height="430"}
+![](figs/out/sust12_llm_performance.svg){fig-align="center" height="455"}
+
+::: {.aside}
+Data: CLEER dashboard: <https://cleerdash.sustainableaigroup.com/>
 :::
+
+<!-- new from sustainability.pptx slide 13 -->
+## Data centres and the world's electricity {.center-figs}
+
+![](figs/out/sust13_world_datacentres.svg){fig-align="center" height="440"}
+
+::: {.aside}
+Sources: IEA, Key Questions on Energy and AI (2026): 2025 and 2030 values, AI split, shares; IEA, Energy and AI (2025): 2035 base case (≈1,200 TWh) and scenario range (700–1,700 TWh). 2020 value as reported by Our World in Data from IEA (2026). Excludes cryptocurrency mining.
+:::
+
+<!-- new from sustainability.pptx slide 14 -->
+## USA: data centres' share of electricity {.center-figs}
+
+![](figs/out/sust14_us_share.svg){fig-align="center" height="440"}
+
+::: {.aside}
+Sources: Lawrence Berkeley National Laboratory, 2024 United States Data Center Energy Usage Report (2018, 2023, 2028 range); EPRI, Powering Intelligence: Updated Scenarios of U.S. Data Center Electricity Use (2026) (2030 range).
+:::
+
+<!-- new from sustainability.pptx slide 15 -->
+## Hot spots: Ireland and Virginia {.center-figs}
+
+![](figs/out/sust15_hotspots.svg){fig-align="center" height="440"}
+
+::: {.aside}
+Sources: Ireland: Central Statistics Office, Data Centres Metered Electricity Consumption (2015–2025); EirGrid forecasts (2025 adequacy assessment; 2026 statement), which include other new large energy users. Virginia: EPRI, Powering Intelligence (2024: 2023 value; 2026 update: 2030 range).
+:::
+
+<!-- new from sustainability.pptx slide 16 -->
+## Comparison to classic search {.center-figs}
+
+![](figs/out/sust16_search.svg){fig-align="center" height="470"}
+
+## Power consumption projected to 1 exaflop {.center-figs}
+
+![](figs/out/s04_exaflop_projection.svg){fig-align="center" height="470"}
+
+::: {.aside}
+Data: [TOP500 and Green500 lists](https://www.top500.org), June 2013 onwards for the Green500; after a figure in [HPCwire, July 2021](https://www.hpcwire.com/2021/07/15/15-years-later-the-green500-continues-its-push-for-energy-efficiency-as-a-first-order-concern-in-hpc/)
+:::
+
+<!-- new from sustainability.pptx slide 20 -->
+## Power consumption of SuperMUC @ LRZ in Garching, Germany {.center-figs}
+
+![](img/sust20_supermuc_power.png){.fig-card fig-align="center" height="440"}
+
+<!-- updated from sustainability.pptx slide 17 -->
+## TOP500 List
+
+:::: {.columns}
+::: {.column width="48%"}
+::: {style="font-size: 0.8em;"}
+- List of the fastest supercomputers world-wide
+  - released twice every year
+  - high performance linpack (HPL) benchmarking (linear algebra stress-testing)
+  - very interesting analyses and statistics around supercomputing and HPC
+  - [https://www.top500.org](https://www.top500.org/)
+- Currently November 2026 edition
+  - Power consumption reported for many (but not all!) systems
+- Also: Green500
+  - Performance-per-energy ranking
+:::
+:::
+::: {.column width="52%"}
+![](img/sust17_top500.png){.fig-card fig-align="center" width="100%"}
+:::
+::::
 
 ## Why are we using accelerators?
 
@@ -67,9 +167,13 @@ format:
 :::
 ::::
 
-## Power Efficiency of all Top 500 Systems {.center-figs}
+## Power Efficiency of all Top 500 Systems (November 2026) {.center-figs}
 
 ![](figs/out/s07_accelerators.svg){fig-align="center" width="100%"}
+
+::: {.aside}
+Data: [Green500, November 2026](https://top500.org/lists/green500/list/2026/11/) (all TOP500 systems that report their power); number of systems in parentheses
+:::
 
 ## Market share
 
@@ -155,7 +259,7 @@ format:
   - Cooling system
   - Lights, office equipment, etc.
 - Efficiency measured via e.g. PUE – [P]{.underline}ower [U]{.underline}sage [E]{.underline}ffectiveness
-  - Ratio of power required by supercomputer vs. power for its entire facility
+  - Ratio of power required entire facility vs. power for its supercomputer
   - E.g. SuperMUC-NG @ LRZ: PUE of 1.08
   - 10-20 years ago: PUEs as high as 2-3
     - Mostly caused by cooling overhead
@@ -208,8 +312,8 @@ format:
 ::: {.column width="50%"}
 ::: {style="font-size: 0.85em;"}
 - Hardware instrumentation
-  - in-bound: data available directly at compute resource (e.g. on- or off-core register)
-  - out-of-bound: data available externally (e.g. via network interface)
+  - in-band: data available directly at compute resource (e.g. on- or off-core register)
+  - out-of-band: data available externally (e.g. via network interface)
     - Provided by vendor or self-made
     - Alternatively: wall socket measurements
 - Models and simulators
@@ -222,7 +326,7 @@ format:
 :::
 ::::
 
-## Out-of-bound examples {.center-figs}
+## out-of-band examples {.center-figs}
 
 :::: {.columns}
 ::: {.column width="40%"}
@@ -248,7 +352,7 @@ PowerSensor 2
 ## Intel RAPL – Running Average Power Limit
 
 ::: {style="font-size: 0.8em;"}
-- In-bound hardware method for monitoring and controlling power and energy
+- in-band hardware method for monitoring and controlling power and energy
   - Available since Sandy Bridge (\~2011)
   - Underlying model or measurement method depends on CPU microarchitecture
 - Provides low-overhead measurements via model-specific registers (MSRs)
@@ -300,10 +404,10 @@ PowerSensor 2
 - A lot of "RAPL-compatible" systems from other vendors
   - Doesn't really mean "compatible", RAPL is used as a deonym here
   - Just means there is a user-accessible interface for getting power or energy data
-- In-bound: AMD CPUs (RAPL/APM), Apple M (?), etc.
-- Out-of-bound: Nvidia (?), AMD GPUs (?), IBM (Amester), Sun (?), etc.
+- in-band: AMD CPUs (RAPL/APM), Apple M (?), etc.
+- out-of-band: Nvidia (?), AMD GPUs (?), IBM (Amester), Sun (?), etc.
 - Third-party: PowerMon, PowerPack, PowerInsight, etc.
-  - Always out-of-bound
+  - Always out-of-band
 
 ## DVFS – [D]{.underline}ynamic [V]{.underline}oltage and [F]{.underline}requency [S]{.underline}caling
 
@@ -324,24 +428,28 @@ PowerSensor 2
 
 ![](figs/out/s26_avx_turbo.svg){fig-align="center" width="100%"}
 
+<!-- updated from sustainability.pptx slide 18 -->
 ## Green500 measurement methodology
 
-::: {style="font-size: 0.75em;"}
+:::: {.columns}
+::: {.column width="50%"}
+::: {style="font-size: 0.7em;"}
 - 33 pages of definitions: measurement devices, topology, workload requirements, averaging, etc.
-  - <https://www.top500.org/static/media/uploads/methodology-2.0rc1.pdf>
 - Level 1 requires to measure
   - The entire "core" phase ≥1 minute, compute-nodes + measure or estimate network interconnect
-  - Power and take the average
-  - At least `std::max({2 kW, 10% of the system, 15 nodes})`
+  - Power and take the average, at least `std::max({2 kW, 10% of the system, 15 nodes})`
 - Level 2
   - Level 1 + average power of full run, intermediate measurements (at least 10 averages in core phase)
-  - Compute-node subsystem + measure or estimate all other subsystems
-  - At least `std::max({10 kW, 12% of the system, 15 nodes})`
+  - Compute-node subsystem + measure or estimate all other subsystems, at least `std::max({10 kW, 12% of the system, 15 nodes})`
 - Level 3
   - Level 2 but measure energy and compute average power consumption
-  - Energy measurement resolution: 120 Hz for DC, 5 kHz for AC
-  - Entire system (all components, all nodes, no extrapolations!)
+  - Energy measurement resolution: 120 Hz for DC, 5 kHz for AC, entire system (all components, all nodes, no extrapolations!)
 :::
+:::
+::: {.column width="50%"}
+![](img/sust18_green500.png){.fig-card fig-align="center" width="100%"}
+:::
+::::
 
 ## Issues
 
@@ -352,14 +460,14 @@ PowerSensor 2
   - E.g. Intel RAPL offers separate readings for entire package, cores and off-core entities (e.g. RAM controller or iGPU)
     - What about RAM? Mainboard? GPUs? Storage? Network?
   - GPUs can draw up to 75 watts via PCIe, rest via ATX power connectors
-    - If no in-bound measurement available, you need PCIe riser cards
+    - If no in-band measurement available, you need PCIe riser cards
 - Temporal resolution and accuracy
   - High-frequency CPU loads are hardly visible at the wall socket
   - Resolution != accuracy
     - E.g. RAPL can have 15.3 µJ resolution but a mJ accuracy or worse
 - External conditions
   - Temperature
-  - Measurement perturbation (often caused by high-frequency in-bound measurements)
+  - Measurement perturbation (often caused by high-frequency in-band measurements)
 :::
 :::
 ::: {.column width="24%"}
@@ -367,7 +475,7 @@ PowerSensor 2
 :::
 ::::
 
-## In-bound measurement perturbation on a i7-2600k (RAPL) {.center-figs}
+## in-band measurement perturbation on an i7-2600k (RAPL) {.center-figs}
 
 ::: {.fig-row}
 ![](img/s29_rapl_smoothed.png){.fig-card height="380"}
@@ -459,7 +567,7 @@ PowerSensor 2
   - Single, reliable core at super-threshold voltage
   - Several unreliable ones at near-threshold voltage (under the same power envelope!)
   - Switch cores depending on state of computation
-- Investigate effects of bit flips in floating point data for converging algorithms (e.g. jacobi)
+- Investigate effects of bit flips in floating point data for converging algorithms (e.g. Jacobi)
 :::
 :::
 ::: {.column width="52%"}
@@ -476,7 +584,7 @@ PowerSensor 2
   - Near-threshold voltage computing (NTV/NTC)
   - Replace single, reliable core with several unreliable ones under the same power envelope
     - Speedup through parallelism results in energy savings
-- Investigate effects of bit flips in floating point data for converging algorithms (e.g. jacobi)
+- Investigate effects of bit flips in floating point data for converging algorithms (e.g. Jacobi)
 :::
 :::
 ::: {.column width="52%"}
@@ -582,7 +690,7 @@ PowerSensor 2
 
 ## Summary
 
-- Energy is a hot topic in HPC
+- Energy is a hot topic in HPC 😏
 - Instrumentation and measurements got a lot easier over the past decade
   - Availability not an issue these days
   - Accuracy and granularity however is
@@ -592,13 +700,14 @@ PowerSensor 2
 ## Image sources {.smaller}
 
 - **Voltech PM1000:** <https://www.voltech.com/media/8d8595acca6d01f/pm1000-user-manual-v14.pdf>
-- **Shunt transistor:** <https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope>
+- **Shunt resistor:** <https://articles.saleae.com/oscilloscopes/how-to-measure-current-with-an-oscilloscope>
 - **PowerMon:** <https://ieeexplore.ieee.org/abstract/document/5453824?casa_token=Ax4_mcUUF0IAAAAA:YFY5X2H6aCU2pMDs5gwvMqbvA28huJePfLkRDveibf6d1TKkKmvqXfgCVtyVz1nZCp_z8-mIT9U>
 - **PowerSensor 2:** <https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8366941&casa_token=T70QZiDS9F4AAAAA:O02oYwOTJXaLIRj8as2ZAGQSmYUDeigrjd5Mt-sAIGfegoz0NlH25rfXL1gsEM8mmM6WYtr6DdE>
 - **PCIe riser:** <https://www.igorslab.de/en/power-recording-graphics-card-power-supply-interaction-measurement/3/>
-- **Supermuc-NGn nodes:** <https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F>
-- **Intel Architecture Day Slide:** <https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf>
-- **Alder Lake Die Shots:** <https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/>
+- **Supermuc-NG nodes:** <https://www.lenovo.com/us/en/p/servers-storage/servers/high-density/thinksystem-sd650-n-v2/77xx7dsd672?orgRef=https%253A%252F%252Fwww.google.com%252F>
+- **SuperMUC power consumption:** <https://centaur.reading.ac.uk/83359/1/out.pdf>
+- **TOP500 list (November 2026):** <https://www.top500.org>
+- **Green500 list:** <https://www.top500.org/lists/green500/>
 
 ## Modeling Example {visibility="hidden"}
 

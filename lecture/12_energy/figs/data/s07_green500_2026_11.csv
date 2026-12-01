@@ -1,0 +1,210 @@
+green500_rank,top500_rank,system,description,gflops_per_watt
+1,472,KAIROS,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR200, RedHat Enterprise Linux",73.282
+2,205,ROMEO-2025,"BullSequana XH3000, Grace Hopper Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR200, Red Hat Enterprise Linux",70.912
+3,267,Levante GPU extension,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR200, RedHat Enterprise Linux",69.426
+4,255,Isambard-AI phase 1,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11",68.835
+5,335,Otus (GPU only),"ThinkSystem SD665-N V3, AMD EPYC 9655 96C 2.6GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR, Rocky Linux 9.4",68.177
+6,94,Capella,"Lenovo ThinkSystem SD665-N V3, AMD EPYC 9334 32C 2.7GHz, Nvidia H100 SXM5 94Gb, Infiniband NDR200, AlmaLinux 9.4",68.053
+7,388,SSC-24 Energy Module,"HPE Cray XD670, Xeon Gold 6430 32C 2.1GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR400, RHEL 9.2",67.251
+8,54,Helios GPU,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, Linux",66.948
+9,478,AMD Ouranos,"BullSequana XH3000, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Infiniband NDR200, RedHat Enterprise Linux",66.464
+10,91,Portage,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, RHEL 8.9",66.277
+11,6,HPC7,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, RHEL 9",65.426
+12,97,Roihu-G,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR, Redhat Enterprise Linux",65.406
+13,493,Henri,"ThinkSystem SR670 V2, Intel Xeon Platinum 8362 32C 2.8GHz, NVIDIA H100 80GB PCIe, Infiniband HDR",65.396
+14,83,Hunter,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, RHEL 9",64.653
+15,154,PERUN,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR, Redhat Enterprise Linux",63.734
+16,5,JUPITER Booster,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR200, RedHat Enterprise Linux",63.316
+17,458,HoreKa-Teal,"ThinkSystem SD665-N V3, AMD EPYC 9354 32C 3.25GHz, Nvidia H100 94Gb SXM5, Infiniband NDR200",62.964
+18,78,Viper-GPU,"BullSequana XH3000, AMD Instinct MI300A 24C 1.8GHz, AMD Instinct MI300A, Infiniband NDR200, RedHat Enterprise Linux",62.810
+19,93,rzAdams,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, TOSS",62.803
+20,121,Frontier TDS,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11",62.684
+21,25,Shaheen III - GPU,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, HPE Cray OS",62.020
+22,16,Tuolumne,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, TOSS",61.448
+23,34,DAEDALUS,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, Red Hat Enterprise Linux",61.427
+24,45,Arrhenius GPU,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, HPE Cray OS",61.419
+25,44,El Dorado,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, TOSS",61.278
+26,10,Alps,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, HPE Cray OS",61.047
+27,328,Cardinal GPU Partition,"PowerEdge XE9640, Xeon Platinum 8470 52C 2GHz, Nvidia H100 SXM5 94Gb, ConnectX-7 Single Port NDR, RHEL 9.2",60.969
+28,2,El Capitan,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, TOSS",60.941
+29,12,HANGANG,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot 400, HPE Cray OS",60.370
+30,164,Olivia (GPU),"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, HPE Cray OS",60.274
+31,29,Venado,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11",59.287
+32,143,Plasma Simulator Subsystem B,"NEC LX 401Bax-3GA, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Infiniband NDR200, Red Hat Enterprise Linux",59.219
+33,204,Dardel GPU,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11, HPE Cray OS",59.001
+34,177,Torch,"HPE Cray XD670, Xeon Platinum 8592+ 64C 1.9GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, RHEL 9.4",58.413
+35,445,Vader,"HPE Cray XD670, Xeon Platinum 8562Y+ 32C 2.8GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR, RHEL 9.4",58.250
+36,61,Adastra,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11",58.021
+37,87,Setonix – GPU,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11",56.983
+38,195,PERUN,"HPE ProLiant Compute XD685, AMD EPYC 9535 64C 2.4GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, Rocky Linux 9.5",56.976
+39,298,Sirius,"NEC LX 401Bax-3GA, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Infiniband NDR, Red Hat Enterprise Linux",56.773
+40,8,HPC6,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11, RHEL 8.9",56.483
+41,277,Berzelius3,"NVIDIA DGX H200, Xeon Platinum 8480C 56C 2GHz, NVIDIA H200 SXM5 141 GB, Octo-rail NVIDIA HDR100 Infiniband, Ubuntu 22.04",55.627
+42,3,Frontier,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11, HPE Cray OS",54.984
+43,237,sofia,"HGX H200, AMD EPYC 9654 96C 2.4GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, Rocky Linux",54.040
+44,80,Helma,"ThinkSystem SD665-N V3, AMD EPYC 9554 64C 3.1GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR200, AlmaLinux 9.5",53.919
+45,198,GMO GPU Cloud,"PowerEdge XE9640, Xeon Platinum 8480L 56C 2GHz, NVIDIA Tesla GP100, NVIDIA Spectrum-X Ethernet, Ubuntu 22.04.4 LTS",53.807
+46,397,Grete Phase 3,"MEGWARE GPU Server System, Xeon Platinum 8468 48C 2.1GHz, Nvidia H100 SXM5 94Gb, Infiniband HDR, Rocky Linux 8.10",53.708
+47,11,LUMI,"HPE Cray EX235a, AMD Optimized 3rd Generation EPYC 64C 2GHz, AMD Instinct MI250X, Slingshot-11",53.428
+48,176,Kuma,"ThinkSystem SR675 V3, AMD EPYC 9334 32C 2.7GHz, NVIDIA H100, ConnectX-7 Infiniband, RHEL 9",52.979
+49,444,LiDO4-GPU Partition,"HPC22S4RK-1 Cluster, AMD EPYC 9334 32C 2.7GHz, Infiniband NDR400, Rocky Linux 9",52.592
+50,157,Snellius Phase 3 GPU,"ThinkSystem SD665-N V3, AMD EPYC 9334 32C 2.7GHz, Nvidia H100 SXM5 94Gb, Infiniband HDR200, RHEL 9.2",52.433
+51,319,SDSC Cosmos,"HPE Cray EX255a, AMD 4th Gen EPYC 24C 1.8GHz, AMD Instinct MI300A, Slingshot-11, SLES15",52.333
+52,1,LineShine,"LingKun, LX2 304C 1.55GHz, LingQi, Kylin OS",52.070
+53,346,IRIDIS 7.1,"ThinkSystem SR675 V3, AMD EPYC 9655 96C 2.6GHz, NVIDIA H200, Infiniband, RHEL 8.10",51.540
+54,32,CEA-HE,"BullSequana XH3000, GH Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail BXI v2, Linux",51.294
+55,86,PITAGORA,"ThinkSystem SD650-N V3, Xeon Gold 6548Y+ 32C 2.5GHz, NVIDIA H100, Infiniband NDR, Linux",50.743
+56,178,ARF ACC,"ThinkSystem SD650-N V3, Xeon Gold 6548Y+ 32C 2.5GHz, NVIDIA H100/H200, Infiniband NDR200, Rocky Linux 9.4",50.631
+57,118,Kempner AI Cluster,"ThinkSystem SD665-N V3, AMD EPYC 9374F 32C 3.85GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, Linux",50.586
+58,69,TSUBAME4.0,"HPE Cray XD665, AMD EPYC 9654 96C 3.55GHz, Nvidia H100 SXM5 94Gb, Infiniband NDR200, Redhat Linux",48.565
+59,125,DeltaAI,"HPE Cray EX254n, NVIDIA Grace 72C 3.1GHz, NVIDIA GH200 Superchip, Slingshot-11, SLES 15 SP5",48.550
+60,18,MareNostrum 5 ACC,"BullSequana XH3000, Xeon Platinum 8460Y+ 32C 2.3GHz, NVIDIA H100 64GB, Infiniband NDR",48.320
+61,139,Kempner,"ThinkSystem SD665-N V3, AMD EPYC 9454 48C 2.75GHz, NVIDIA H100 80GB, Infiniband HDR, Linux",48.065
+62,58,Miyabi-G,"Supermicro ARS 111GL DNHR LCC, Grace Hopper Superchip 72C 3GHz, Infiniband NDR200, Rocky Linux",47.588
+63,221,Tillicum,"PowerEdge XE9680, Xeon Platinum 8462Y+ 32C 2.8GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR, Rocky Linux 9.6",47.264
+64,217,Goethe-NHR,"Supermicro AS-4124GS-TNR, AMD EPYC 7452 32C 2.35GHz, AMD Instinct MI210 64 GB, Mellanox InfiniBand EDR",46.543
+65,184,DeepL Ceres,"NVIDIA DGX H100, Xeon Platinum 8480C 56C 2GHz, NVIDIA H100, NVIDIA Infiniband NDR, Ubuntu 22.04.3 LTS",46.478
+66,245,Minerva,"ThinkSystem SD650 V3, Intel Xeon Platinum 9242 48C 2.3GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR400, Linux",46.276
+67,356,Cannon2-H200,"ThinkSystem SD650-N V3, Xeon Platinum 8480L 56C 2GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR, Linux",46.261
+68,369,Alpha,"ThinkSystem SR680a V3, Intel Xeon Platinum 9242 48C 2.3GHz, NVIDIA H100, Infiniband NDR, Linux",45.841
+69,148,Santos Dumont,"BullSequana XH3000, Grace Hopper Superchip 72C 3GHz, NVIDIA GH200 Superchip, Quad-Rail NVIDIA InfiniBand NDR200, Red Hat Enterprise Linux",45.797
+70,370,Raphael,"ThinkSystem SD665-N V3, AMD EPYC 9454 48C 2.75GHz, NVIDIA H100 80GB, Infiniband HDR, Linux",45.591
+71,46,Gefion,"NVIDIA DGX H100, Xeon Platinum 8480C 56C 2GHz, NVIDIA H100 SXM5 80GB, Octo-rail NVIDIA HDR100 Infiniband, Red Hat Enterprise Linux",44.832
+72,185,43,"HPE Cray XD670, Xeon Platinum 8480+ 56C 2GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR, Rocky Linux 8.9",43.480
+73,257,Gautschi AI,"PowerEdge XE 9680, Xeon Platinum 8480C 56C 3.8GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR, Rocky Linux 9",43.220
+74,62,Ubilink,"ASUS ESC N8-E11 Cluster, Intel Xeon Platinum 8462Y+ 32C 2.8GHz, NVIDIA H100 80GB, Infiniband NDR400, RHEL 8.9",42.976
+75,342,Space HPC,"HPE Cray XD670/XD665, EPYC 9454 / Xeon 8480L, NVIDIA H100 SXM5 80GB, Infiniband NDR200, RHEL 8.10",42.163
+76,111,Fir (GPU),"ThinkSystem SD665-N V3, AMD EPYC 9454 48C 2.75GHz, NVIDIA H100, Infiniband, AlmaLinux 9",41.957
+77,418,SEAS H100,"ThinkSystem SD665-N V3, AMD EPYC 9454 48C 2.75GHz, NVIDIA H100 80GB, Infiniband HDR, Linux",41.899
+78,170,Redtail,"HPE Cray XD670, Xeon Platinum 8570 56C 2.1GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR, Ubuntu 24.04.3 LTS",41.834
+79,349,Pegasus,"NEC LX 102Bk-6, Xeon Platinum 8468 48C 2.1GHz, NVIDIA H100 PCIe 80GB, Infiniband NDR200, Ubuntu 22.04",41.123
+80,41,ABCI-Q,"Supermicro SYS-221GE-TNHT-LCC, Intel Xeon Platinum 8558 48C 2.1GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR, Rocky Linux 9.4",40.665
+81,21,ABCI 3.0,"HPE Cray XD670, Xeon Platinum 8558 48C 2.1GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR200, Rocky Linux 9",40.349
+82,47,ASPIRE 2B (GPU Partition),"HPE ProLiant Compute XD685, AMD EPYC 9655 96C 2.6GHz, NVIDIA H200 SXM5 141 GB, Slingshot-11, RHEL 9.6",40.044
+83,317,CLAIX-2023 (GPU segment),"NEC HPC12G4Rk-3 DLC, Xeon Platinum 8468 48C 2.1GHz, NVIDIA H100, Infiniband NDR, Rocky Linux 8",39.866
+84,324,Tigris,"ARS-111GL-DNHR-LCC, GH Superchip 72C 3GHz, Infiniband NDR400, Red Hat Enterprise Linux",38.225
+85,17,ISEG2,"Nebius NB-D-SR-IESH6, Xeon Platinum 8468 48C 2.1GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, Ubuntu 22.04",38.189
+86,40,Harpia,"ThinkSystem SR665 V3, AMD EPYC 9354 32C 3.25GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR, RedHat 8.10",37.450
+87,459,LLNL CTS-2 Matrix,"PowerEdge XE9640, Xeon Platinum 8480+ 56C 2GHz, NVIDIA H100, Infiniband NDR, Linux/TOSS",36.940
+88,36,Nano 4,"ASUS ESC N8-E11V, Xeon Platinum 8480+ 56C 2GHz, NVIDIA H200 SXM5 141 GB, Infiniband NDR400, RHEL",36.833
+89,323,Dhabi Supercomputer,"Apollo 6500, AMD EPYC 7763 64C 2.45GHz, NVIDIA A100 SXM4 80 GB, Infiniband HDR",36.663
+90,329,Sophie,"ThinkSystem SC777 V4 Neptune Server, NVIDIA Grace 72C 3.1GHz, NVIDIA B200 180 GB, Infiniband NDR400, RHEL",35.851
+91,175,Fire-AI,"ThinkSystem SC777 V4 Neptune Server, NVIDIA Grace 72C 3.1GHz, NVIDIA B200 180 GB, Infiniband NDR400, RHEL",35.297
+92,60,ISEG,"Gigabyte G593-SD0, Xeon Platinum 8468 48C 2.1GHz, NVIDIA H100 SXM5 80 GB, Infiniband NDR400",35.258
+93,302,Grete,"MEGWARE GPU Server System, AMD EPYC 7513 32C 2.6GHz, NVIDIA A100 SXM4 40 GB, Infiniband HDR",34.647
+94,150,Trillium-AI,"ThinkSystem SR780a V3, Xeon Platinum 8558P 48C 2.7GHz, NVIDIA HGX B200, Infiniband NDR, Rocky Linux",33.396
+95,426,hpcBasisCluster.NRW,"MEGWARE GPU Server System, AMD EPYC 9655 96C 2.6GHz, NVIDIA B200 180 GB, Infiniband NDR200, Red Hat Enterprise Linux 10.2",32.230
+96,13,Leonardo,"BullSequana XH2000, Xeon Platinum 8358 32C 2.6GHz, NVIDIA A100 SXM4 64 GB, Quad-rail NVIDIA HDR100 Infiniband",32.187
+97,320,Nano4-b,"ASUS ESC NM2N721-E1, NVIDIA Grace 72C 3.1GHz, NVIDIA B200 180 GB, NVLink 5 & NDR 400 InfiniBand, RHEL",31.467
+98,165,Nano 5,"NVIDIA DGX H100, Xeon Platinum 8480+ 56C 2GHz, NVIDIA H100 SXM5 80GB, Infiniband NDR400, RHEL",30.758
+99,264,Rorqual (GPU),"PowerEdge XE8640, Xeon Gold 6448Y 32C 2.1GHz, NVIDIA H100 SXM5 80GB, Infiniband HDR200, AlmaLinux 9.5",30.523
+100,327,Athena,"FormatServer THOR ERG21, AMD EPYC 7742 64C 2.25GHz, NVIDIA A100 SXM4 40 GB, Infiniband HDR",29.926
+101,461,Komondor,"HPE Cray EX, AMD EPYC 7763 64C 2.45GHz, NVIDIA A100 SXM4 40 GB, Slingshot-11",28.166
+102,266,"Karolina, GPU partition","Apollo 6500, AMD EPYC 7763 64C 2.45GHz, NVIDIA A100 SXM4 40 GB, Infiniband HDR200",27.213
+103,336,Derecho GPU partition,"HPE Cray EX 235n, AMD EPYC 7763 64C 2.45GHz, NVIDIA A100 SXM4 40 GB, Slingshot-11",27.108
+104,88,Discovery 5,"HPE Cray EX235n, AMD EPYC 7543 32C 2.8GHz, NVIDIA A100 SXM4 40 GB, Slingshot-11",27.106
+105,190,MeluXina - Accelerator Module,"BullSequana XH2000, AMD EPYC 7452 32C 2.35GHz, NVIDIA A100 40GB, Mellanox HDR InfiniBand/ParTec ParaStation ClusterSuite",26.957
+106,37,Perlmutter,"HPE Cray EX 235n, AMD EPYC 7763 64C 2.45GHz, NVIDIA A100 SXM4 40 GB, Slingshot-11",26.903
+107,4,Aurora,"HPE Cray EX - Intel Exascale Compute Blade, Xeon CPU Max 9470 52C 2.4GHz, Intel Data Center GPU Max, Slingshot-11",26.151
+108,239,LANTA,"HPE Cray EX235n, AMD EPYC 7713 64C 2GHz, NVIDIA A100 40GB, Slingshot-11",25.907
+109,64,JUWELS Booster Module,"Bull Sequana XH2000 , AMD EPYC 7402 24C 2.8GHz, NVIDIA A100, Mellanox HDR InfiniBand/ParTec ParaStation ClusterSuite",25.008
+110,213,JURECA Data Centric Module,"BullSequana XH2000, AMD EPYC 7742 64C 2.25GHz, NVIDIA A100 40GB, Mellanox HDR InfiniBand/ParTec ParaStation ClusterSuite",24.291
+111,133,SuperMUC-NG Phase 2,"ThinkSystem SD650-I V3, Xeon Platinum 8480L 56C 2GHz, Intel Data Center GPU Max, Infiniband HDR",24.189
+112,344,Wisteria/BDEC-01 (Aquarius),"PRIMERGY GX2570 M6, Xeon Platinum 8360Y 36C 2.4GHz, NVIDIA A100 SXM4 40 GB, Infiniband HDR",24.058
+113,48,Selene,"NVIDIA DGX A100, AMD EPYC 7742 64C 2.25GHz, NVIDIA A100, Mellanox HDR Infiniband",23.983
+114,225,Raven-GPU,"ThinkSystem SD650-N V2, Xeon Platinum 8360Y 36C 2.4GHz, NVIDIA A100, Mellanox HDR Infiniband",22.865
+115,375,Alex,"MEGWARE NF5488A5, AMD EPYC 7713 64C 2GHz, NVIDIA A100 SXM4 80 GB, Infiniband HDR",22.518
+116,244,42,"Apollo 6500, AMD EPYC 7313 16C 3GHz, NVIDIA A100 SXM4 80 GB, Infiniband HDR",22.500
+117,241,HoreKa-Green,"ThinkSystem SD650 V2, Xeon Platinum 8368 38C 2.4GHz, NVIDIA A100 40GB, Mellanox HDR Infiniband",22.369
+118,318,"DiRAC, Tursa","BullSequana XH2000, AMD EPYC 7302 32C 3GHz, NVIDIA A100 40GB, Mellanox HDR Infiniband",21.431
+119,294,Narval (GPU),"PowerEdge XE8545, AMD EPYC 7413 24C 2.65GHz, NVIDIA A100, InfiniBand HDR100",18.918
+120,122,Pégaso,"Supermicro A+ Server 4124GO-NART+, AMD EPYC 7513 32C 2.6GHz, NVIDIA A100, Infiniband HDR",18.461
+121,402,Snellius Phase 1 GPU,"ThinkSystem SD650-N V2, Xeon Platinum 8360Y 36C 2.4GHz, NVIDIA A100 SXM4 40 GB, Infiniband HDR",17.546
+122,186,,"PRIMEHPC FX1000, A64FX 48C 2.2GHz, Tofu interconnect D",16.575
+123,232,AiMOS,"IBM Power System AC922, IBM POWER9 20C 3.45GHz, NVIDIA Volta GV100, Dual-rail Mellanox EDR Infiniband",16.285
+124,299,,"PRIMEHPC FX1000, A64FX 48C 2.2GHz, Tofu interconnect D",15.980
+125,73,HPC5,"PowerEdge C4140, Xeon Gold 6252 24C 2.1GHz, NVIDIA Tesla V100, Mellanox HDR Infiniband",15.740
+126,9,Supercomputer Fugaku,"Supercomputer Fugaku, A64FX 48C 2.2GHz, Tofu interconnect D",15.418
+127,105,Wisteria/BDEC-01 (Odyssey),"PRIMEHPC FX1000, A64FX 48C 2.2GHz, Tofu interconnect D",15.069
+128,160,,"PRIMEHPC FX1000, A64FX 48C 2.2GHz, Tofu interconnect D",14.775
+129,161,,"PRIMEHPC FX1000, A64FX 48C 2.2GHz, Tofu interconnect D",14.775
+130,206,Roihu-C,"BullSequana XH3000, AMD EPYC 9965 192C 2.25GHz, Infiniband NDR200, Redhat Enterprise Linux",13.740
+131,387,Gemini,"PowerEdge XE8545, AMD EPYC 74F3 24C 3.2GHz, NVIDIA A100, Infiniband",13.453
+132,109,Teton,"HPE Cray EX, AMD EPYC 9965 192C 2.25GHz, Slingshot-11, RHEL 9.5",13.272
+133,188,Cirrus,"HPE Cray EX, AMD EPYC 9825 144C 2.2GHz, Slingshot-11, RHEL 9.5",13.114
+134,129,PANGEA III,"IBM Power System AC922, IBM POWER9 18C 3.45GHz, Dual-rail Mellanox EDR Infiniband, NVIDIA Volta GV100",13.065
+135,145,PITAGORA CPU,"ThinkSystem SD665 V3, AMD EPYC 9745 128C 2.4GHz, Infiniband NDR200, Linux",12.653
+136,132,AOBA-S,"SX-Aurora TSUBASA C401-8, Vector Engine Type 30A 16C 1.6GHz, Infiniband NDR200",12.400
+137,141,Athena,"HPE Cray EX, AMD EPYC 9745 128C 2.4GHz, Slingshot-11, Tri-Lab Operating System",12.379
+138,265,Gaia,"PowerEdge XE8545, AMD EPYC 74F3 24C 3.2GHz, NVIDIA A100, Infiniband",12.139
+139,350,Advanced Computing System(PreE),"Sugon TC8600, Hygon Dhyana 32C 2GHz, Deep Computing Processor, 200Gb 6D-Torus",11.382
+140,219,Taiwania 2,"QCT QuantaGrid D52G-4U/LC, Xeon Gold 6154 18C 3GHz, Mellanox InfiniBand EDR, NVIDIA Tesla V100 SXM2",11.285
+141,419,Cedar (GPU),"PowerEdge C6420, Xeon Silver 4216 16C 2.1GHz, NVIDIA Tesla V100, Intel Omni-Path",10.874
+142,377,Deucalion,"PRIMEHPC FX700, Fujitsu A64FX 48C 2GHz, InfiniBand HDR100, Rocky Linux 8.5",10.806
+143,258,Artemis,"NVIDIA DGX-2, Xeon Platinum 8168 24C 2.7GHz, Infiniband EDR, NVIDIA Tesla V100",10.783
+144,197,ASPIRE 2B (CPU Partition),"HPE Cray EX4252 Gen 2, AMD EPYC 9655 96C 2.6GHz, Slingshot-11, RHEL 9.6",10.669
+145,169,Carpenter,"HPE Cray EX, AMD EPYC 9654 96C 2.4GHz, Slingshot-11, HPE Cray OS",10.006
+146,220,Dragão,"Supermicro SYS-4029GP-TVRT, Xeon Gold 6230R 26C 2.1GHz, NVIDIA Tesla V100, Infiniband EDR",9.525
+147,425,,"NVIDIA DGX-1/Relion 2904GT, Xeon E5-2698v4 20C 2.2GHz/ E5-2650v4, Infiniband EDR, NVIDIA Tesla P100/Quadro GP100",9.462
+148,223,Barfoot,"HPE Cray EX, AMD EPYC 9654 96C 2.4GHz, Slingshot-11, SLES 15 SP6",8.582
+149,435,Fênix,"Bull 4029GP-TVRT, Xeon Gold 5122 4C 3.6GHz, NVIDIA Tesla V100, Infiniband EDR",8.110
+150,158,,"SX-Aurora TSUBASA C401-8, Vector Engine Type 30A 1.6Ghz (16C), Infiniband NDR200, VEOS",8.028
+151,348,Atlas,"Bull 4029GP-TVRT, Xeon Gold 6240 18C 2.6GHz, NVIDIA Tesla V100, Infiniband EDR",8.006
+152,216,,"SX-Aurora TSUBASA C401-8, Vector Engine Type 30A 1.6Ghz (16C), Infiniband NDR200, VEOS",7.905
+153,202,Earth Simulator -SX-Aurora TSUBASA,"SX-Aurora TSUBASA B401-8, Vector Engine Type20B 8C 1.6GHz, Infiniband HDR200",7.183
+154,246,Leonardo-CPU,"EVIDEN BullSequana XH2000, Xeon Platinum 8480L 56C 2GHz, InfiniBand HDR 100",7.035
+155,68,MareNostrum 5 GPP,"ThinkSystem SD650 v3, Xeon Platinum 03H-LC 56C 1.7GHz, Infiniband NDR200",6.971
+156,308,Snellius Phase 2 CPU,"ThinkSystem SD665 V3, AMD EPYC 9654 96C 2.4GHz, Infiniband NDR200",6.764
+157,305,CRESCO8,"ThinkSystem SD650 V3, Xeon Platinum 8592+ 64C 1.9GHz, Infiniband NDR, RHEL 9.4",6.741
+158,72,Shaheen III - CPU,"HPE Cray EX, AMD EPYC 9654 96C 2.4GHz, Slingshot-11",6.727
+159,376,Helios CPU,"HPE Cray EX, AMD EPYC 9654 96C 2.4GHz, Slingshot-11, HPE Cray OS",6.713
+160,268,Camphor 3,"DELL PowerEdge C6620, Xeon CPU Max 9480 56C 1.9GHz, Infiniband NDR",6.534
+161,280,Genkai Node Group A,"PRIMERGY CX2550M7, Xeon Platinum 8490H 60C 1.9GHz, Infiniband NDR200, Rocky Linux",6.429
+162,208,SNL CTS-2 Stout,"PowerEdge C6220, Xeon Platinum 8480+ 56C 2GHz, Cornelis Networks Omni-Path, Linux/TOSS",6.393
+163,275,SPR-HBM,"Lenovo ThinkSystem SD650 V3, Xeon CPU Max 9480 56C 1.9GHz, Infiniband NDR",6.086
+164,30,Sunway TaihuLight,"Sunway MPP, Sunway SW26010 260C 1.45GHz, Sunway",6.051
+165,248,Underhill,"ThinkSystem SD650 V2, Xeon Platinum 8380 40C 2.3GHz, Infiniband HDR",5.997
+166,249,Robert,"ThinkSystem SD650-N V2, Xeon Platinum 8380 40C 2.3GHz, Infiniband HDR",5.997
+167,312,WindRiver CTS-2,"PowerEdge C6220, Xeon Platinum 8480+ 56C 2GHz, Intel Omni-Path, Rocky Linux 8",5.969
+168,411,Forerunner 1,"ASUS RS723Q-E11-RS24, Xeon Platinum 8480+ 56C 2GHz, Infiniband NDR200",5.746
+169,297,LLNL/NNSA CTS-2 Lynx,"DELL PowerEdge C6620, Xeon Platinum 8480+ 56C 2GHz, Cornelis Networks CN5000, Linux/TOSS",5.728
+170,471,Barnard,"EVIDEN BullSequana X2140, Xeon Platinum 8470 52C 2GHz, Mellanox HDR Infiniband",5.689
+171,269,HPCF-AD,"EVIDEN BullSequana XH2000, AMD EPYC 7742 64C 2.25GHz, Infiniband HDR200",5.560
+172,270,HPCF-AC,"EVIDEN BullSequana XH2000, AMD EPYC 7742 64C 2.25GHz, Infiniband HDR200",5.560
+173,271,HPCF-AB,"EVIDEN BullSequana XH2000, AMD EPYC 7742 64C 2.25GHz, Infiniband HDR200",5.560
+174,272,HPCF-AA,"EVIDEN BullSequana XH2000, AMD EPYC 7742 64C 2.25GHz, Infiniband HDR200",5.560
+175,352,Viper-CPU,"BullSequana XH3000, AMD EPYC 9554 64C 3.1GHz, Infiniband NDR200, RedHat Enterprise Linux",5.476
+176,126,Guru,"ThinkSystem SD650 V2, Xeon Platinum 8368Q 38C 2.6GHz, Infiniband HDR",5.462
+177,127,Maru,"ThinkSystem SD650 V2, Xeon Platinum 8368Q 38C 2.6GHz, Infiniband HDR",5.462
+178,404,Fritz,"Megware D50TNP, Xeon Platinum 8360Y 36C 2.4GHz, InfiniBand HDR100",5.325
+179,279,LUMI-C,"HPE Cray EX, AMD EPYC 7763 64C 2.45GHz, Slingshot-10",5.183
+180,311,MAHTI,"Bull Sequana XH2000 , AMD Rome 7H12 64C 2.6GHz, Mellanox HDR100",5.036
+181,286,SQUID - CPU Nodes,"NEC LX 103Bj-8, Xeon Platinum 8368 38C 2.4GHz, Infiniband HDR200",4.995
+182,236,Taranis,"Bull Sequana XH2000 , AMD EPYC 7742 64C 2.25GHz, Mellanox InfiniBand HDR100",4.899
+183,263,JOLIOT-CURIE ROME,"Bull Sequana XH2000 , AMD Rome 7H12 64C 2.6GHz, Mellanox HDR100",4.866
+184,466,Alps,"HPE Cray EX, AMD EPYC 7742 64C 2.25GHz, Slingshot-10",4.841
+185,363,Noctua 2,"BullSequana XH2000, AMD EPYC 7763 64C 2.45GHz, InfiniBand HDR100",4.824
+186,293,Arunika,"BullSequana XH2000, AMD EPYC 7643 48C 2.3GHz, Infiniband HDR, Red Hat Enterprise Linux",4.804
+187,85,Crossroads,"HPE Cray EX, Xeon CPU Max 9480 56C 1.9GHz, Slingshot-11",4.780
+188,306,SELENA,"BullSequana XH3000, AMD EPYC 9354 32C 3.25GHz, Infiniband NDR200, Red Hat Enterprise Linux",4.689
+189,100,CEA-HF,"BullSequana XH2000, AMD EPYC 7763 64C 2.45GHz, Atos BXI V2",4.686
+190,250,Belenos,"Bull Sequana XH2000 , AMD EPYC 7742 64C 2.25GHz, Mellanox HDR100",4.643
+191,446,CLAIX-2023 (CPU segment),"NEC HPC1808Rk-2 DLC, Xeon Platinum 8468 48C 2.1GHz, Infiniband NDR, Rocky Linux 8",4.632
+192,443,Lichtenberg II (Phase 1),"MEGWARE MiriQuid, Intel Xeon Platinum 9242 48C 2.3GHz, Mellanox InfiniBand HDR100",4.563
+193,283,JUWELS Module 1,"Bull Sequana X1000, Xeon Platinum 8168 24C 2.7GHz, Mellanox EDR InfiniBand/ParTec ParaStation ClusterSuite",4.539
+194,218,Aitken,"HPE Apollo 9000/HPE SGI 8600, AMD EPYC 7742 64C 2.25GHz/Intel Xeon Gold 6248 20C 2.5GHz, Mellanox EDR/HDR Infiniband",4.512
+195,405,Anvil,"PowerEdge 6525, AMD EPYC 7763 64C 2.45GHz, InfiniBand HDR 100",4.499
+196,353,SNL/NNSA CTS-1 Manzano,"Tundra Extreme Scale, Xeon Platinum 8268 24C 2.9GHz, Intel Omni-Path",4.459
+197,371,JOLIOT-CURIE SKL,"Bull Sequana X1000, Xeon Platinum 8168 24C 2.7GHz, Mellanox EDR",4.434
+198,410,Altair,"CH121L V5 Liquid-Cooled, Xeon Platinum 8268 24C 2.9GHz, Infiniband EDR",4.262
+199,436,Toubkal,"PowerEdge C6420, CRC-StackHPC, Xeon Platinum 8276L 28C 2.2GHz, Mellanox InfiniBand HDR100",4.183
+200,234,Arka,"BullSequana XH2000, AMD EPYC 7643 48C 2.3GHz, Infiniband HDR, Red Hat Enterprise Linux",4.106
+201,295,Sawtooth,"HPE SGI 8600, Xeon Platinum 8268 24C 2.9GHz, Infiniband EDR/HDR",4.037
+202,274,MareNostrum,"Lenovo SD530, Xeon Platinum 8160 24C 2.1GHz, Intel Omni-Path",3.965
+203,403,Niagara,"ThinkSystem SD530, Xeon Gold 6248 20C 2.5GHz, InfiniBand HDR100",3.915
+204,180,Tera-1000-2,"Bull Sequana X1000, Intel Xeon Phi 7250 68C 1.4GHz, Bull BXI 1.2",3.765
+205,429,LLNL/NNSA CTS-1 MAGMA,"Relion Cluster, Intel Xeon Platinum 9242 48C 2.3GHz, Intel Omni-Path",3.654
+206,321,TX-GAIA (Green AI Accelerator),"Apollo 2000, Xeon Gold 6248 20C 2.5GHz, NVIDIA Tesla V100, Intel Omni-Path",3.594
+207,351,CRONOS,"BullSequana X, Xeon Platinum 8260 24C 2.4GHz, Infiniband HDR",3.508
+208,304,Electra,"HPE SGI 8600/SGI ICE-X, E5-2680V4/ Xeon Gold 6148 20C 2.4GHz, Infiniband EDR/FDR-56 IB",3.230
+209,428,Damson,"Bull Sequana X1000, Xeon E5-2697v4 18C 2.3GHz, Infiniband EDR",2.860

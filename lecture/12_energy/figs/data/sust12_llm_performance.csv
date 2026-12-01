@@ -1,0 +1,62 @@
+series,intelligence_index,wh_per_prompt,label,label_pos
+Anthropic,9,0.05942647012,,
+Anthropic,9,0.5624650985,,
+Anthropic,17,0.02333585884,,
+Anthropic,19,0.2111290096,,
+Anthropic,21,0.3405881296,,
+Anthropic,21,0.3874480294,,
+Anthropic,23,0.4126185768,,
+Anthropic,29,0.4197812673,,
+Anthropic,30,0.202765009,,
+Anthropic,32,0.4029761917,,
+Anthropic,38,0.237966663,,
+Anthropic,41,0.4430229453,,
+Anthropic,42,0.5319826747,,
+Anthropic,50,0.792276997,,
+Anthropic,51,0.4554955503,,
+OpenAI,8,0.02609953727,,
+OpenAI,8,0.4560860671,,
+OpenAI,10,0.03367573902,,
+OpenAI,13,0.02358597797,,
+OpenAI,13,0.3665117643,,
+OpenAI,17,0.05014050055,,
+OpenAI,21,0.02659141134,,
+OpenAI,23,0.4378151427,,
+OpenAI,24,0.03234575664,,
+OpenAI,25,0.5774424356,,
+OpenAI,30,0.605342072,,
+OpenAI,33,0.4502627102,,
+OpenAI,37,0.05041993976,,
+OpenAI,38,0.5065617521,,
+OpenAI,39,0.5951738991,,
+OpenAI,42,0.156456425,,
+OpenAI,47,0.3856934417,,
+Google,22,0.06210671299,,
+Google,34,0.205164362,,
+Google,39,0.1419870979,,
+Open-weight models,8,0.238601154,,
+Open-weight models,9,0.01754462478,,
+Open-weight models,9,0.1584927176,,
+Open-weight models,10,0.0184589354,,
+Open-weight models,11,0.0480007275,,
+Open-weight models,12,0.02769494718,,
+Open-weight models,17,0.06411466958,,
+Open-weight models,18,0.1307387846,,
+Open-weight models,22,0.1888023312,,
+Open-weight models,25,0.2169364325,,
+Open-weight models,27,0.296521043,,
+Open-weight models,29,0.07489984425,,
+Open-weight models,34,0.09587528651,,
+Open-weight models,34,0.2154406654,,
+Open-weight models,36,0.2447225686,,
+Open-weight models,44,0.646258272,,
+Efficiency frontier,9,0.01754462478,GPT-OSS-20B,t
+Efficiency frontier,10,0.0184589354,Qwen3-30B-A3B,b
+Efficiency frontier,17,0.02333585884,Claude Haiku 4.5,t
+Efficiency frontier,21,0.02659141134,GPT-5.4 nano,b
+Efficiency frontier,24,0.03234575664,GPT-5.4 mini,t
+Efficiency frontier,37,0.05041993976,GPT-5.6 Luna,r
+Efficiency frontier,39,0.1419870979,Gemini 3.7 Flash,l
+Efficiency frontier,42,0.156456425,GPT-5.6 Terra,r
+Efficiency frontier,47,0.3856934417,GPT-5.6 Sol,t
+Efficiency frontier,51,0.4554955503,Claude Opus 5,r

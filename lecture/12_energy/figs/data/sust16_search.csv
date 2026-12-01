@@ -1,0 +1,10 @@
+request,wh,kind
+AI agent task with reasoning,50,ai
+AI query with long input,2.5,ai
+"Frontier AI model, short prompt",0.455,ai
+"ChatGPT, average query",0.34,ai
+"Google search (2009, Google)",0.3,search
+"Gemini, median prompt",0.24,ai
+Google search (2024 estimate),0.042,search
+"Small AI model, short prompt",0.027,ai
+Wikipedia page view,0.011,search
