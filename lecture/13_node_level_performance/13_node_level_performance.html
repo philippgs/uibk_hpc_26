@@ -593,6 +593,140 @@ Alder Lake (~2021)</p>
 <span id="cb4-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
+<section id="recap-openmp-programming-model" class="slide level2">
+<h2>Recap: OpenMP Programming Model</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li>compiler-based parallelization model
+<ul>
+<li>mark code regions with directives or <em>pragmas</em> (parallel regions, work decomposition, synchronization, etc.)</li>
+</ul></li>
+<li>add <em>clauses</em> for further information, e.g.
+<ul>
+<li>which variables to share, which not to</li>
+<li>scheduling strategies</li>
+<li>forced execution order</li>
+</ul></li>
+<li>offers more than just thread-level parallelism
+<ul>
+<li>accelerator offloading</li>
+<li>vectorization</li>
+<li>etc.</li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f <span class="op">=</span> <span class="op">...</span></span>
+<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel shared(a,b,c,f) default(none)</span></span>
+<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
+<span id="cb5-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">8</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="" aria-hidden="true" tabindex="-1"></a>    c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
+<span id="cb5-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb5-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="recap-openmp-programming-model-contd" class="slide level2">
+<h2>Recap: OpenMP Programming Model cont’d</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figs/out/s46_fork_join.svg" class="quarto-figure quarto-figure-center" height="450"></p>
+</figure>
+</div>
+</div><div class="column" style="width:54%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f <span class="op">=</span> <span class="op">...</span></span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel shared(a,b,c,f) default(none)</span></span>
+<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
+<span id="cb6-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">8</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="" aria-hidden="true" tabindex="-1"></a>    c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
+<span id="cb6-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb6-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="simd-clauses" class="slide level2">
+<h2><code>simd</code> clauses</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li><code>safelen</code>
+<ul>
+<li>maximum number of iterations with no dependencies to be vectorized</li>
+<li>increases loop coverage that can be vectorized</li>
+</ul></li>
+<li><code>aligned</code>
+<ul>
+<li>specify memory alignment in bytes after aligned allocation with e.g.&nbsp;<code>aligned_alloc()</code></li>
+<li>allows compiler to use e.g.&nbsp;<code>vmov</code><u><code>a</code></u><code>ps</code> instead of <code>vmov</code><u><code>u</code></u><code>ps</code>, can improve performance</li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp simd safelen(4)</span></span>
+<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i<span class="op">=</span><span class="dv">0</span><span class="op">;</span> i<span class="op">&lt;</span>N<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a>  a<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">+</span><span class="dv">4</span><span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
+<span id="cb7-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp simd aligned(a,b:32)</span></span>
+<span id="cb7-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-8"><a href="" aria-hidden="true" tabindex="-1"></a>  b<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
+<span id="cb7-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="vectorization-and-functions-loops" class="slide level2">
+<h2>Vectorization and Functions / Loops</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li>function calls are problematic
+<ul>
+<li>function definition could be too complex for auto-vectorization or hidden in another object file only visible during linking</li>
+<li>solution: specify SIMD-capable functions with <code>declare simd</code></li>
+</ul></li>
+<li>parallel loops are problematic
+<ul>
+<li>chunk size might not fit SIMD width</li>
+<li>solution: have OpenMP set chunk size accordingly by adding clause <code>schedule(simd:static)</code></li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp declare simd</span></span>
+<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> max<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a <span class="op">&gt;</span> b <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
+<span id="cb8-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="margin-top: 2.2em;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp for simd schedule(simd:static)</span></span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a>  b<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
+<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="declare-simd-clauses" class="slide level2">
+<h2><code>declare simd</code> Clauses</h2>
+<ul>
+<li><code>aligned</code>
+<ul>
+<li>specify memory alignment of arguments</li>
+</ul></li>
+<li><code>inbranch</code>/<code>notinbranch</code>
+<ul>
+<li>specifies that function will always/never be called inside a conditional branch of an SIMD loop</li>
+<li>required due to masking (conditionally loading arguments in vector registers)</li>
+</ul></li>
+<li><code>simdlen</code>
+<ul>
+<li>specify preferred SIMD-length, i.e.&nbsp;the number of loop iterations per SIMD invocation</li>
+</ul></li>
+</ul>
+</section>
 <section id="vectorization-performance-comparison" class="slide level2">
 <h2>Vectorization performance comparison</h2>
 <div class="columns">
@@ -693,21 +827,21 @@ Alder Lake (~2021)</p>
 </figure>
 </div>
 </div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">];</span></span>
-<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
-<span id="cb5-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb5-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
-<span id="cb5-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb5-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
-<span id="cb5-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
-<span id="cb5-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb5-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
-<span id="cb5-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">];</span></span>
-<span id="cb5-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">];</span></span>
+<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
+<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
+<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
+<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb10-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
+<span id="cb10-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">];</span></span>
+<span id="cb10-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="false-sharing-contd" class="slide level2">
@@ -746,37 +880,37 @@ Alder Lake (~2021)</p>
 <h2>Possible solution to false sharing: padding</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">];</span></span>
-<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
-<span id="cb6-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb6-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
-<span id="cb6-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb6-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
-<span id="cb6-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
-<span id="cb6-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb6-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
-<span id="cb6-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">];</span></span>
-<span id="cb6-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">];</span></span>
+<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
+<span id="cb11-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb11-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
+<span id="cb11-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb11-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
+<span id="cb11-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb11-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb11-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
+<span id="cb11-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">];</span></span>
+<span id="cb11-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">][</span><span class="dv">8</span><span class="op">];</span></span>
-<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
-<span id="cb7-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb7-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
-<span id="cb7-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
-<span id="cb7-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
-<span id="cb7-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
-<span id="cb7-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb7-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
-<span id="cb7-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">];</span></span>
-<span id="cb7-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum_local<span class="op">[</span>MAX_NUM_THREADS<span class="op">][</span><span class="dv">8</span><span class="op">];</span></span>
+<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
+<span id="cb12-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb12-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> me <span class="op">=</span> omp_get_thread_num<span class="op">();</span></span>
+<span id="cb12-7"><a href="" aria-hidden="true" tabindex="-1"></a>  sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb12-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
+<span id="cb12-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> N<span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb12-11"><a href="" aria-hidden="true" tabindex="-1"></a>    sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">+=</span> x<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> y<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb12-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp atomic</span></span>
+<span id="cb12-14"><a href="" aria-hidden="true" tabindex="-1"></a>  sum <span class="op">+=</span> sum_local<span class="op">[</span>me<span class="op">][</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb12-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="possible-solution-to-false-sharing-padding-contd" class="slide level2">
@@ -836,35 +970,35 @@ Alder Lake (~2021)</p>
 <h2>First touch &amp; NUMA – how to initialize your data?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> x <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
-<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> y <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
-<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-5"><a href="" aria-hidden="true" tabindex="-1"></a>  x<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span> y<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span></span>
-<span id="cb8-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb8-7"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
-<span id="cb8-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb8-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
-<span id="cb8-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-12"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> y<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb8-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb8-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> x <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> y <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
+<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a>  x<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span> y<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-7"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
+<span id="cb13-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb13-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
+<span id="cb13-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-12"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> y<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb13-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb13-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> x <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
-<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> y <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
-<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
-<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
-<span id="cb9-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-8"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span> y<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span></span>
-<span id="cb9-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb9-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
-<span id="cb9-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-12"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> y<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb9-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb9-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> x <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
+<span id="cb14-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span><span class="op">*</span> y <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">)*</span>SIZE<span class="op">);</span></span>
+<span id="cb14-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel</span></span>
+<span id="cb14-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb14-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
+<span id="cb14-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-8"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span> y<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span></span>
+<span id="cb14-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb14-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for schedule(static)</span></span>
+<span id="cb14-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-12"><a href="" aria-hidden="true" tabindex="-1"></a>    x<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> y<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb14-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb14-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="sequential-vs.-parallel-initialization-on-numa" class="slide level2">
@@ -920,149 +1054,11 @@ Alder Lake (~2021)</p>
 </div><div class="column" style="width:50%;">
 <p><img data-src="figs/out/s32_stream.svg" style="width:100.0%"></p>
 </div></div>
-</section>
-<section id="summary" class="slide level2">
-<h2>Summary</h2>
-<ul>
-<li>Alder Lake, hardware architecture characteristics, implications</li>
-<li>Vectorization</li>
-<li>common shared-memory programming pitfalls</li>
-</ul>
-</section>
-<section id="image-sources" class="slide level2 smaller">
-<h2>Image sources</h2>
-<div class="small">
-<ul>
-<li><strong>Intel Architecture Day slide:</strong> <a href="https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf" class="uri">https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf</a></li>
-<li><strong>Alder Lake die shots:</strong> <a href="https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/" class="uri">https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/</a></li>
-<li><strong>Raspberry Pi 4:</strong> <a href="https://geizhals.eu/raspberry-pi-4-modell-b-a2081127.html" class="uri">https://geizhals.eu/raspberry-pi-4-modell-b-a2081127.html</a></li>
-<li><strong>Samsung Gear S2 3G:</strong> <a href="https://geizhals.eu/samsung-gear-s2-3g-black-a1318676.html" class="uri">https://geizhals.eu/samsung-gear-s2-3g-black-a1318676.html</a></li>
-<li><strong>Apple M1:</strong> <a href="https://www.computerbase.de/2020-11/apple-m1-analyse/" class="uri">https://www.computerbase.de/2020-11/apple-m1-analyse/</a></li>
-<li><strong>Fujitsu A64FX:</strong> <a href="https://www.hpcwire.com/2020/02/03/fujitsu-arm64fx-supercomputer-to-be-deployed-at-nagoya-university/" class="uri">https://www.hpcwire.com/2020/02/03/fujitsu-arm64fx-supercomputer-to-be-deployed-at-nagoya-university/</a></li>
-<li><strong>Snail:</strong> <a href="https://live.staticflickr.com/3620/3391918403_188330c938_b.jpg" class="uri">https://live.staticflickr.com/3620/3391918403_188330c938_b.jpg</a></li>
-<li><strong>SYCL logo (appendix):</strong> The Khronos Group</li>
-</ul>
-</div>
 </section></section>
 <section>
-<section id="appendix-accelerators-sycl" class="title-slide slide level1 center">
-<h1>Appendix: Accelerators &amp; SYCL</h1>
+<section id="accelerators-openmp" class="title-slide slide level1 center">
+<h1>Accelerators &amp; OpenMP</h1>
 
-</section>
-<section id="motivation-for-using-sycl" class="slide level2">
-<h2>Motivation for using SYCL</h2>
-<ul>
-<li>CUDA: very mature but limited to Nvidia, language extension</li>
-<li>Any alternatives?
-<ul>
-<li>OpenCL: lots of boilerplate, often deprecated, outdated by today’s standards</li>
-<li>ROCm/HIP: limited to AMD, language extension</li>
-<li>C++ AMP: deprecated since VS 2022, language extension</li>
-<li>OpenMP: supports accelerators, requires decent amount of optimization</li>
-<li>etc…</li>
-<li>SYCL!</li>
-</ul></li>
-</ul>
-</section>
-<section id="sycl" class="slide level2">
-<h2>SYCL</h2>
-<div class="columns">
-<div class="column" style="width:72%;">
-<ul>
-<li>Khronos industry standard
-<ul>
-<li>successor of OpenCL</li>
-</ul></li>
-<li>programming model / specification, not an implementation
-<ul>
-<li>several implementations available, see next slide</li>
-<li>not limited to a specific vendor or even accelerator type (e.g.&nbsp;FPGAs)</li>
-</ul></li>
-<li>single-source (!), high-level, C++-based, programming model specifically tailored towards accelerator computing
-<ul>
-<li>essentially an embedded DSL within C++</li>
-</ul></li>
-<li>Leverages C++ semantics to provide abstractions for boilerplate code
-<ul>
-<li>data migration from/to accelerator, kernel specification, etc.</li>
-</ul></li>
-</ul>
-</div><div class="column" style="width:28%;">
-<p><img data-src="img/s37_sycl_logo.png" style="width:100.0%"></p>
-</div></div>
-</section>
-<section id="sycl-implementations-software-and-hardware-targets" class="slide level2 center-figs">
-<h2>SYCL implementations, software and hardware targets</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="figs/out/s38_sycl_implementations.svg" class="quarto-figure quarto-figure-center" height="520"></p>
-</figure>
-</div>
-</section>
-<section id="sycl-compilation-flow-e.g.-hipsycl" class="slide level2">
-<h2>SYCL compilation flow (e.g.&nbsp;hipSYCL)</h2>
-<div class="columns">
-<div class="column" style="width:48%;">
-<ul>
-<li>Compiler driver invokes both host and device compiler respectively
-<ul>
-<li>can be architecture-specific, e.g.&nbsp;AMD HIP</li>
-<li>allows compiling for multiple architectures simultaneously into a single executable</li>
-<li>host compilation pass requires only C++</li>
-</ul></li>
-<li>Driver then merges compiled device and host binaries into single executable
-<ul>
-<li>kernels are mapped to the host code at the correct location via their names (C++ type names)</li>
-</ul></li>
-</ul>
-</div><div class="column" style="width:52%;">
-<p><img data-src="figs/out/s39_sycl_compilation.svg" style="width:100.0%"></p>
-</div></div>
-</section>
-<section id="general-accelerator-execution-model" class="slide level2 center-figs">
-<h2>General accelerator execution model</h2>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="figs/out/s40_execution_model.svg" class="quarto-figure quarto-figure-center" height="442"></p>
-</figure>
-</div>
-</section>
-<section id="basic-sycl-concepts" class="slide level2">
-<h2>Basic SYCL concepts</h2>
-<ul>
-<li>SYCL buffers encapsulate 1D – 3D dense, typed data
-<ul>
-<li>are handles to data in device memory</li>
-<li>data movements to/from device are handled via explicit <em>“accessors”</em> that specify read/write behaviour, creating an accessor means the underlying data is moved</li>
-</ul></li>
-<li>SYCL queue controls device activities
-<ul>
-<li>submission of command groups</li>
-<li>synchronization with host code</li>
-</ul></li>
-<li>SYCL command groups
-<ul>
-<li>hold the actual kernel function, its range and accessors</li>
-</ul></li>
-</ul>
-</section>
-<section id="code-example-vector-addition-in-sycl" class="slide level2">
-<h2>Code example: vector addition in SYCL</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a>cl<span class="op">::</span>sycl<span class="op">::</span>queue queue<span class="op">;</span></span>
-<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a>cl<span class="op">::</span>sycl<span class="op">::</span>buffer<span class="op">&lt;</span><span class="dt">float</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;</span> buf_a<span class="op">(</span>host_a<span class="op">.</span>data<span class="op">(),</span> cl<span class="op">::</span>sycl<span class="op">::</span>range<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;(</span><span class="dv">512</span><span class="op">,</span> <span class="dv">512</span><span class="op">));</span></span>
-<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a>cl<span class="op">::</span>sycl<span class="op">::</span>buffer<span class="op">&lt;</span><span class="dt">float</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;</span> buf_b<span class="op">(</span>host_b<span class="op">.</span>data<span class="op">(),</span> cl<span class="op">::</span>sycl<span class="op">::</span>range<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;(</span><span class="dv">512</span><span class="op">,</span> <span class="dv">512</span><span class="op">));</span></span>
-<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a>cl<span class="op">::</span>sycl<span class="op">::</span>buffer<span class="op">&lt;</span><span class="dt">float</span><span class="op">,</span> <span class="dv">2</span><span class="op">&gt;</span> buf_c<span class="op">(</span>host_c<span class="op">.</span>data<span class="op">(),</span> cl<span class="op">::</span>sycl<span class="op">::</span>range<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;(</span><span class="dv">512</span><span class="op">,</span> <span class="dv">512</span><span class="op">));</span></span>
-<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a>queue<span class="op">.</span>submit<span class="op">([=](</span>cl<span class="op">::</span>sycl<span class="op">::</span>handler<span class="op">&amp;</span> cgh<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> r_a <span class="op">=</span> buf_a<span class="op">.</span>get_access<span class="op">&lt;</span>cl<span class="op">::</span>sycl<span class="op">::</span>access<span class="op">::</span>mode<span class="op">::</span>read<span class="op">&gt;(</span>cgh<span class="op">);</span></span>
-<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> r_b <span class="op">=</span> buf_b<span class="op">.</span>get_access<span class="op">&lt;</span>cl<span class="op">::</span>sycl<span class="op">::</span>access<span class="op">::</span>mode<span class="op">::</span>read<span class="op">&gt;(</span>cgh<span class="op">);</span></span>
-<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="kw">auto</span> w_c <span class="op">=</span> buf_c<span class="op">.</span>get_access<span class="op">&lt;</span>cl<span class="op">::</span>sycl<span class="op">::</span>access<span class="op">::</span>mode<span class="op">::</span>write<span class="op">&gt;(</span>cgh<span class="op">);</span></span>
-<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a>  cgh<span class="op">.</span>parallel_for<span class="op">&lt;</span><span class="kw">class</span> KernelName<span class="op">&gt;(</span>cl<span class="op">::</span>sycl<span class="op">::</span>range<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;(</span><span class="dv">512</span><span class="op">,</span> <span class="dv">512</span><span class="op">),</span></span>
-<span id="cb10-12"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="op">[=](</span>cl<span class="op">::</span>sycl<span class="op">::</span>item<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;</span> item<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb10-13"><a href="" aria-hidden="true" tabindex="-1"></a>      w_c<span class="op">[</span>item<span class="op">]</span> <span class="op">=</span> r_a<span class="op">[</span>item<span class="op">]</span> <span class="op">+</span> r_b<span class="op">[</span>item<span class="op">];</span></span>
-<span id="cb10-14"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">});</span></span>
-<span id="cb10-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="general-good-practice-with-accelerators" class="slide level2">
 <h2>General good practice with accelerators</h2>
@@ -1090,159 +1086,6 @@ Alder Lake (~2021)</p>
 </ul>
 </div>
 </section>
-<section id="not-discussed-today" class="slide level2">
-<h2>Not Discussed Today</h2>
-<ul>
-<li>Pipelining and proper use of (super)scalarity
-<ul>
-<li>largely influenced by instruction mix/scheduling of the compiler</li>
-</ul></li>
-<li>Simultaneous multithreading (e.g.&nbsp;Intel Hyper-Threading)
-<ul>
-<li>only duplicates part of the CPU state (e.g.&nbsp;program counter)</li>
-<li>does not duplicate execution units (ALU, FPU, etc.)</li>
-<li>possible benefits depend heavily on application instruction mix and hardware implementation (Intel: 2-way SMT, IBM POWER9: up to 8-way SMT!)</li>
-</ul></li>
-<li>A lot of other stuff
-<ul>
-<li>higher order source code optimizations, auto-tuning, etc.</li>
-</ul></li>
-</ul>
-</section>
-<section id="recap-openmp-programming-model" class="slide level2">
-<h2>Recap: OpenMP Programming Model</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 0.85em;">
-<ul>
-<li>compiler-based parallelization model
-<ul>
-<li>mark code regions with directives or <em>pragmas</em> (parallel regions, work decomposition, synchronization, etc.)</li>
-</ul></li>
-<li>add <em>clauses</em> for further information, e.g.
-<ul>
-<li>which variables to share, which not to</li>
-<li>scheduling strategies</li>
-<li>forced execution order</li>
-</ul></li>
-<li>offers more than just thread-level parallelism
-<ul>
-<li>accelerator offloading</li>
-<li>vectorization</li>
-<li>etc.</li>
-</ul></li>
-</ul>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f <span class="op">=</span> <span class="op">...</span></span>
-<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel shared(a,b,c,f) default(none)</span></span>
-<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb11-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
-<span id="cb11-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">8</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-6"><a href="" aria-hidden="true" tabindex="-1"></a>    c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
-<span id="cb11-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb11-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div></div>
-</section>
-<section id="recap-openmp-programming-model-contd" class="slide level2">
-<h2>Recap: OpenMP Programming Model cont’d</h2>
-<div class="columns">
-<div class="column" style="width:46%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="figs/out/s46_fork_join.svg" class="quarto-figure quarto-figure-center" height="450"></p>
-</figure>
-</div>
-</div><div class="column" style="width:54%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f <span class="op">=</span> <span class="op">...</span></span>
-<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp parallel shared(a,b,c,f) default(none)</span></span>
-<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp for</span></span>
-<span id="cb12-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">8</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb12-6"><a href="" aria-hidden="true" tabindex="-1"></a>    c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
-<span id="cb12-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb12-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div></div>
-</section>
-<section id="simd-clauses" class="slide level2">
-<h2><code>simd</code> clauses</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 0.85em;">
-<ul>
-<li><code>safelen</code>
-<ul>
-<li>maximum number of iterations with no dependencies to be vectorized</li>
-<li>increases loop coverage that can be vectorized</li>
-</ul></li>
-<li><code>aligned</code>
-<ul>
-<li>specify memory alignment in bytes after aligned allocation with e.g.&nbsp;<code>aligned_alloc()</code></li>
-<li>allows compiler to use e.g.&nbsp;<code>vmov</code><u><code>a</code></u><code>ps</code> instead of <code>vmov</code><u><code>u</code></u><code>ps</code>, can improve performance</li>
-</ul></li>
-</ul>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp simd safelen(4)</span></span>
-<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i<span class="op">=</span><span class="dv">0</span><span class="op">;</span> i<span class="op">&lt;</span>N<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a>  a<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">+</span><span class="dv">4</span><span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
-<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp simd aligned(a,b:32)</span></span>
-<span id="cb13-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb13-8"><a href="" aria-hidden="true" tabindex="-1"></a>  b<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
-<span id="cb13-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div></div>
-</section>
-<section id="vectorization-and-functions-loops" class="slide level2">
-<h2>Vectorization and Functions / Loops</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 0.85em;">
-<ul>
-<li>function calls are problematic
-<ul>
-<li>function definition could be too complex for auto-vectorization or hidden in another object file only visible during linking</li>
-<li>solution: specify SIMD-capable functions with <code>declare simd</code></li>
-</ul></li>
-<li>parallel loops are problematic
-<ul>
-<li>chunk size might not fit SIMD width</li>
-<li>solution: have OpenMP set chunk size accordingly by adding clause <code>schedule(simd:static)</code></li>
-</ul></li>
-</ul>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp declare simd</span></span>
-<span id="cb14-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> max<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb14-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a <span class="op">&gt;</span> b <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
-<span id="cb14-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div style="margin-top: 2.2em;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma omp for simd schedule(simd:static)</span></span>
-<span id="cb15-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span><span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> SIZE<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb15-3"><a href="" aria-hidden="true" tabindex="-1"></a>  b<span class="op">[</span>i<span class="op">]</span> <span class="op">+=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> f<span class="op">;</span></span>
-<span id="cb15-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div></div>
-</section>
-<section id="declare-simd-clauses" class="slide level2">
-<h2><code>declare simd</code> Clauses</h2>
-<ul>
-<li><code>aligned</code>
-<ul>
-<li>specify memory alignment of arguments</li>
-</ul></li>
-<li><code>inbranch</code>/<code>notinbranch</code>
-<ul>
-<li>specifies that function will always/never be called inside a conditional branch of an SIMD loop</li>
-<li>required due to masking (conditionally loading arguments in vector registers)</li>
-</ul></li>
-<li><code>simdlen</code>
-<ul>
-<li>specify preferred SIMD-length, i.e.&nbsp;the number of loop iterations per SIMD invocation</li>
-</ul></li>
-</ul>
-</section>
 <section id="accelerator-support-in-openmp" class="slide level2">
 <h2>Accelerator support in OpenMP</h2>
 <ul>
@@ -1251,7 +1094,7 @@ Alder Lake (~2021)</p>
 <li>usually completely different hardware architecture and ISA (e.g.&nbsp;GPUs)</li>
 <li>new/additional software stack</li>
 <li>often requires copying data from/to device memory</li>
-<li>often lack of debugging tools (I’m looking at you, OpenCL!)</li>
+<li>often lack of debugging tools (I’m looking at you, OpenCL/SYCL!)</li>
 </ul></li>
 <li>OpenMP tries to add abstraction layer to improve usability
 <ul>
@@ -1275,19 +1118,19 @@ usability improvements in 5.0 and higher
 </ul></li>
 </ul>
 </div><div class="column" style="width:52%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add<span class="op">(</span><span class="dt">float</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">float</span> <span class="op">*</span>b<span class="op">,</span></span>
-<span id="cb16-2"><a href="" aria-hidden="true" tabindex="-1"></a>         <span class="dt">float</span> <span class="op">*</span>c<span class="op">,</span> <span class="dt">int</span> size<span class="op">)</span></span>
-<span id="cb16-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb16-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp target </span><span class="op">\</span></span>
-<span id="cb16-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">    map(to:a[0:size],b[0:size],size) </span><span class="op">\</span></span>
-<span id="cb16-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">    map(from:c[0:size])</span></span>
-<span id="cb16-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">{</span></span>
-<span id="cb16-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#pragma omp parallel for</span></span>
-<span id="cb16-9"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span></span>
-<span id="cb16-10"><a href="" aria-hidden="true" tabindex="-1"></a>      c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb16-11"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-12"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb16-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add<span class="op">(</span><span class="dt">float</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">float</span> <span class="op">*</span>b<span class="op">,</span></span>
+<span id="cb15-2"><a href="" aria-hidden="true" tabindex="-1"></a>         <span class="dt">float</span> <span class="op">*</span>c<span class="op">,</span> <span class="dt">int</span> size<span class="op">)</span></span>
+<span id="cb15-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb15-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#pragma omp target </span><span class="op">\</span></span>
+<span id="cb15-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">    map(to:a[0:size],b[0:size],size) </span><span class="op">\</span></span>
+<span id="cb15-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="pp">    map(from:c[0:size])</span></span>
+<span id="cb15-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">{</span></span>
+<span id="cb15-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#pragma omp parallel for</span></span>
+<span id="cb15-9"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb15-10"><a href="" aria-hidden="true" tabindex="-1"></a>      c<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> a<span class="op">[</span>i<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb15-11"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb15-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="additional-accelerator-directives-and-clauses" class="slide level2">
@@ -1341,6 +1184,28 @@ usability improvements in 5.0 and higher
 </figure>
 </div>
 </div></div>
+</section>
+<section id="summary" class="slide level2">
+<h2>Summary</h2>
+<ul>
+<li>Alder Lake, hardware architecture characteristics, implications</li>
+<li>Vectorization</li>
+<li>common shared-memory programming pitfalls</li>
+</ul>
+</section>
+<section id="image-sources" class="slide level2 smaller">
+<h2>Image sources</h2>
+<div class="small">
+<ul>
+<li><strong>Intel Architecture Day slide:</strong> <a href="https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf" class="uri">https://download.intel.com/newsroom/2021/client-computing/intel-architecture-day-2021-presentation.pdf</a></li>
+<li><strong>Alder Lake die shots:</strong> <a href="https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/" class="uri">https://www.reddit.com/r/intel/comments/qhbbow/10nm_esf_intel_7_alder_lake_die_shot/</a></li>
+<li><strong>Raspberry Pi 4:</strong> <a href="https://geizhals.eu/raspberry-pi-4-modell-b-a2081127.html" class="uri">https://geizhals.eu/raspberry-pi-4-modell-b-a2081127.html</a></li>
+<li><strong>Samsung Gear S2 3G:</strong> <a href="https://geizhals.eu/samsung-gear-s2-3g-black-a1318676.html" class="uri">https://geizhals.eu/samsung-gear-s2-3g-black-a1318676.html</a></li>
+<li><strong>Apple M1:</strong> <a href="https://www.computerbase.de/2020-11/apple-m1-analyse/" class="uri">https://www.computerbase.de/2020-11/apple-m1-analyse/</a></li>
+<li><strong>Fujitsu A64FX:</strong> <a href="https://www.hpcwire.com/2020/02/03/fujitsu-arm64fx-supercomputer-to-be-deployed-at-nagoya-university/" class="uri">https://www.hpcwire.com/2020/02/03/fujitsu-arm64fx-supercomputer-to-be-deployed-at-nagoya-university/</a></li>
+<li><strong>Snail:</strong> <a href="https://live.staticflickr.com/3620/3391918403_188330c938_b.jpg" class="uri">https://live.staticflickr.com/3620/3391918403_188330c938_b.jpg</a></li>
+</ul>
+</div>
 
 </section></section>
     </div>
