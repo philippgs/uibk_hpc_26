@@ -31,6 +31,7 @@ associated with a given date are to be discussed on that day.
 | 2026-11-18 | [6](06)    | N-body: Parallelization & load imbalance                    |
 | 2026-12-02 | [7](07)    | N-body: One-sided communication                             |
 | 2026-12-09 | [8](08)    | Energy in HPC                                               |
+| 2027-01-13 | [9](09)    | Vectorization                                               |
 
 ## Handing in and Presenting Solutions
 
